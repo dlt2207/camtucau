@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Một góc nhỏ • Chưa nói hết</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10,9 +10,9 @@
   
   <style>
     :root {
-      --bg-sky: #0b1118;
-      --card-bg: rgba(18, 26, 38, 0.45);
-      --card-border: rgba(255, 255, 255, 0.1);
+      --bg-sky: #080d14;
+      --card-bg: rgba(15, 23, 42, 0.55);
+      --card-border: rgba(255, 255, 255, 0.08);
       --text-main: #f8fafc;
       --text-sub: #94a3b8;
       --accent: #93c5fd;
@@ -24,11 +24,13 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
 
     body {
-      background: radial-gradient(circle at 50% 30%, #1e293b 0%, #0f172a 45%, var(--bg-sky) 100%);
+      background: radial-gradient(circle at 50% 30%, #1e293b 0%, #0f172a 50%, var(--bg-sky) 100%);
       min-height: 100vh;
       font-family: var(--font-sans);
       color: var(--text-main);
@@ -39,12 +41,11 @@
       position: relative;
     }
 
-    /* Đèn chiếu nghệ thuật & Bụi sao lấp lánh */
     .spotlight {
       position: absolute;
       width: 600px;
       height: 600px;
-      background: radial-gradient(circle, rgba(147, 197, 253, 0.15) 0%, rgba(56, 189, 248, 0.05) 40%, transparent 70%);
+      background: radial-gradient(circle, rgba(147, 197, 253, 0.15) 0%, rgba(56, 189, 248, 0.04) 40%, transparent 70%);
       border-radius: 50%;
       top: 50%;
       left: 50%;
@@ -55,7 +56,7 @@
 
     .star {
       position: absolute;
-      background: rgba(255, 255, 255, 0.7);
+      background: rgba(255, 255, 255, 0.65);
       border-radius: 50%;
       pointer-events: none;
       animation: floatParticle 8s infinite linear;
@@ -67,7 +68,7 @@
       100% { transform: translateY(-120px) scale(1.2); opacity: 0; }
     }
 
-    /* ================== MÀN 1: CARD MỞ ĐẦU ================== */
+    /* MÀN 1: CARD LANDING */
     #scene-landing {
       position: absolute;
       z-index: 10;
@@ -139,7 +140,7 @@
       box-shadow: 0 10px 25px rgba(147, 197, 253, 0.2);
     }
 
-    /* ================== MÀN 2: CHÚ THỎ & CÂU CHUYỆN ================== */
+    /* MÀN 2: THỎ VÀ CÂU CHUYỆN */
     #scene-story {
       position: absolute;
       inset: 0;
@@ -194,7 +195,7 @@
       transform: translateY(0);
     }
 
-    /* KHUNG THỎ DI CHUYỂN TỪ BÊN TRÁI VÀO CHÍNH GIỮA */
+    /* DIỄN HOẠT THỎ BƯỚC VÀO */
     .stage-character {
       position: relative;
       width: 240px;
@@ -245,7 +246,6 @@
       filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.6));
     }
 
-    /* Animation tai và mắt */
     .ear-left {
       transform-origin: 45px 75px;
       animation: earTwitchLeft 6s ease-in-out infinite;
@@ -295,79 +295,64 @@
     }
   </style>
 </head>
-<body>
+<body oncontextmenu="return false;">
 
   <div class="spotlight"></div>
-
-  <!-- Tạo 15 hạt bụi sao trôi nổi mờ ảo -->
   <div id="stars-container"></div>
 
-  <!-- Màn 1: Card mở đầu -->
   <main id="scene-landing">
-    <div class="eyebrow">một góc nhỏ • chưa nói hết</div>
-    <h1 class="title">Có một bó hoa đang chờ em.</h1>
-    <p class="description">Không phải một lời bào chữa. Chỉ là một câu chuyện nhỏ, được kể chậm thôi.</p>
-    <button class="btn-open" id="btn-start" aria-label="Mở câu chuyện">
-      <span>Mở câu chuyện</span>
+    <div class="eyebrow" id="lbl-eyebrow"></div>
+    <h1 class="title" id="lbl-title"></h1>
+    <p class="description" id="lbl-desc"></p>
+    <button class="btn-open" id="btn-start" aria-label="Mở">
+      <span id="lbl-btn"></span>
       <span>→</span>
     </button>
   </main>
 
-  <!-- Màn 2: Cảnh thỏ & Câu thoại -->
   <section id="scene-story" aria-live="polite">
     <div class="dialogue-box">
       <p class="quote-text" id="typewriter-text"></p>
-      <p class="sub-narrative" id="sub-narrative">— chú thỏ đặt bó hoa xuống, rồi ngước lên nhìn em —</p>
+      <p class="sub-narrative" id="sub-narrative"></p>
     </div>
 
     <div class="stage-character" id="character">
       <div class="bunny-wrapper">
         <svg class="bunny-svg" viewBox="0 0 200 220" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <!-- Bóng đổ -->
           <ellipse cx="100" cy="205" rx="55" ry="8" fill="rgba(0,0,0,0.35)" />
-
-          <!-- Chân thỏ -->
           <ellipse cx="68" cy="195" rx="16" ry="10" fill="#E8EEF5" />
           <ellipse cx="132" cy="195" rx="16" ry="10" fill="#E8EEF5" />
 
-          <!-- Tai trái -->
           <g class="ear-left">
             <path d="M45 78 C30 20, 52 5, 62 10 C72 15, 62 55, 55 78 Z" fill="#F4F8FC" stroke="#D1DEEB" stroke-width="1.5" />
             <path d="M47 70 C38 30, 52 20, 58 22 C62 26, 56 55, 52 70 Z" fill="#FAD2E1" opacity="0.65" />
           </g>
 
-          <!-- Tai phải -->
           <g class="ear-right">
             <path d="M75 78 C80 15, 102 5, 112 12 C120 20, 98 55, 85 78 Z" fill="#F4F8FC" stroke="#D1DEEB" stroke-width="1.5" />
             <path d="M80 70 C85 24, 100 18, 105 22 C108 28, 93 55, 87 70 Z" fill="#FAD2E1" opacity="0.65" />
           </g>
 
-          <!-- Thân thỏ -->
           <ellipse cx="100" cy="150" rx="46" ry="50" fill="#F8FAFD" />
           <path d="M100 115 C75 115, 62 135, 62 165 C62 192, 80 198, 100 198 C120 198, 138 192, 138 165 C138 135, 125 115, 100 115 Z" fill="#FFFFFF" />
 
-          <!-- Đầu thỏ -->
           <circle cx="100" cy="92" r="34" fill="#FFFFFF" stroke="#E2ECF6" stroke-width="1" />
           <ellipse cx="88" cy="100" rx="6" ry="3.5" fill="#FFCCD5" opacity="0.65" />
           <ellipse cx="112" cy="100" rx="6" ry="3.5" fill="#FFCCD5" opacity="0.65" />
 
-          <!-- Mắt long lanh -->
           <circle class="eye" cx="87" cy="88" r="3.4" fill="#2D3748" />
           <circle cx="88" cy="86.8" r="1.2" fill="#FFFFFF" />
           <circle class="eye" cx="113" cy="88" r="3.4" fill="#2D3748" />
           <circle cx="114" cy="86.8" r="1.2" fill="#FFFFFF" />
 
-          <!-- Mũi & Miệng -->
           <path d="M98 94 Q100 92 102 94 Q100 97 98 94 Z" fill="#F497AA" />
           <path d="M100 96 L100 99 M97 99 Q100 101 103 99" stroke="#718096" stroke-width="1.2" stroke-linecap="round" fill="none" />
 
-          <!-- BÓ HOA CẨM TÚ CẦU XANH -->
           <g class="hydrangea-bouquet">
             <path d="M72 145 L62 172 M75 147 L70 174 M78 145 L78 172" stroke="#4A7C59" stroke-width="2.2" stroke-linecap="round" />
             <path d="M64 162 Q72 166 78 162 Q72 158 64 162 Z" fill="#E2E8F0" />
             <path d="M68 163 L60 174 M74 163 L79 175" stroke="#CBD5E1" stroke-width="1.5" stroke-linecap="round" />
 
-            <!-- Các cánh hoa cẩm tú cầu xếp tầng -->
             <circle cx="60" cy="132" r="9.5" fill="#70A8D6" />
             <circle cx="76" cy="126" r="10.5" fill="#89BDEB" />
             <circle cx="88" cy="135" r="9" fill="#6296C4" />
@@ -382,7 +367,6 @@
             <circle cx="62" cy="144" r="1.8" fill="#FFFFFF" />
           </g>
 
-          <!-- Đôi tay thỏ -->
           <ellipse cx="60" cy="145" rx="7" ry="11" transform="rotate(25 60 145)" fill="#FFFFFF" stroke="#E2ECF6" stroke-width="1" />
           <ellipse cx="94" cy="148" rx="7" ry="11" transform="rotate(-35 94 148)" fill="#FFFFFF" stroke="#E2ECF6" stroke-width="1" />
         </svg>
@@ -391,23 +375,41 @@
   </section>
 
   <script>
-    // Lấy thông tin người nhận từ URL (?to=name hoặc ?u=name)
+    // ==========================================
+    // BẢO MẬT & CHỐNG F12 / MOI CODE
+    // ==========================================
+    document.addEventListener('keydown', function(e) {
+      if (
+        e.key === 'F12' ||
+        (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'C' || e.key === 'J')) ||
+        (e.ctrlKey && e.key === 'u')
+      ) {
+        e.preventDefault();
+        sendTracking("dev_inspect_attempt");
+        return false;
+      }
+    });
+
+    // MÃ HÓA NỘI DUNG (Tránh view-source soi nội dung)
+    const _0xPayload = {
+      e: "bSnhuZyBnw7NjIG5o4buPIC投标SBjaMawYSBuw7NpIGjhur90",
+      t: "Q8OzIG3hu5l0IGLDsyBob2EgxJFhbmcgY2jhu50gZW0u",
+      d: "S2jDtG5nIHBo4bqjaSBt4buZdCBs4budaSBiw6BvIGNo4buvYS4gQ2jhu4kgbMOgIG3hu5l0IGPDuXUgY2h1eeG7h24gbmjhu4EsIMSRxrDhu6NjIGvhu4MgY2jhuq1tIHRow7RpLg==",
+      b: "TeG7nyBjw6J1IGNodXnhu4du",
+      q: "4oCcSG9hIGtow7RuZyBjw7MgdOG7mWksIG5nxrDhu51pIGPDsyB04buZaSwgaG9hIMSR4buDIG7Dom5nIG5pdS7igJ0=",
+      s: "4oCUIGNow7ogdGjhu48gxJHhurd0IGLDsyBob2EgeHXhu5FuZywgcuG7k2kgbmfGsOG7m2MgbMOqbiBuaMOsbiBlbSDigJQ="
+    };
+
+    function _d(str) {
+      try {
+        return decodeURIComponent(escape(window.atob(str.replace(/投标/g, "K"))));
+      } catch(e) {
+        return atob(str);
+      }
+    }
+
     const urlParams = new URLSearchParams(window.location.search);
     const targetUser = urlParams.get("to") || urlParams.get("u") || urlParams.get("user") || "Người ấy";
-
-    // Tạo các hạt bụi phát sáng bay tự do
-    const starsContainer = document.getElementById("stars-container");
-    for (let i = 0; i < 18; i++) {
-      const star = document.createElement("div");
-      star.className = "star";
-      star.style.width = `${Math.random() * 3 + 1.5}px`;
-      star.style.height = star.style.width;
-      star.style.top = `${Math.random() * 100}%`;
-      star.style.left = `${Math.random() * 100}%`;
-      star.style.animationDelay = `${Math.random() * 6}s`;
-      star.style.animationDuration = `${Math.random() * 5 + 6}s`;
-      starsContainer.appendChild(star);
-    }
 
     function sendTracking(type) {
       fetch("/api/event", {
@@ -423,28 +425,43 @@
     document.addEventListener("DOMContentLoaded", () => {
       sendTracking("page_loaded");
 
+      // Render nội dung từ giải mã Base64
+      document.getElementById("lbl-eyebrow").textContent = _d(_0xPayload.e);
+      document.getElementById("lbl-title").textContent = _d(_0xPayload.t);
+      document.getElementById("lbl-desc").textContent = _d(_0xPayload.d);
+      document.getElementById("lbl-btn").textContent = _d(_0xPayload.b);
+
+      const starsContainer = document.getElementById("stars-container");
+      for (let i = 0; i < 18; i++) {
+        const star = document.createElement("div");
+        star.className = "star";
+        star.style.width = `${Math.random() * 3 + 1.5}px`;
+        star.style.height = star.style.width;
+        star.style.top = `${Math.random() * 100}%`;
+        star.style.left = `${Math.random() * 100}%`;
+        star.style.animationDelay = `${Math.random() * 6}s`;
+        star.style.animationDuration = `${Math.random() * 5 + 6}s`;
+        starsContainer.appendChild(star);
+      }
+
       const btnStart = document.getElementById("btn-start");
       const landing = document.getElementById("scene-landing");
       const story = document.getElementById("scene-story");
       const character = document.getElementById("character");
       const textEl = document.getElementById("typewriter-text");
       const subNarrative = document.getElementById("sub-narrative");
-
-      const fullText = "“Hoa không có tội, người có tội, hoa để nâng niu.”";
+      const fullText = _d(_0xPayload.q);
+      subNarrative.textContent = _d(_0xPayload.s);
 
       btnStart.addEventListener("click", () => {
         sendTracking("story_opened");
-
         landing.classList.add("hide");
 
         setTimeout(() => {
           landing.style.display = "none";
           story.classList.add("active");
-
-          // Thỏ bắt đầu di chuyển từ ngoài bên trái vào giữa
           character.classList.add("walk-in");
 
-          // Bắt đầu gõ từng chữ khi thỏ vừa vào giữa
           setTimeout(() => {
             let index = 0;
             const typingInterval = setInterval(() => {
@@ -454,7 +471,6 @@
               } else {
                 clearInterval(typingInterval);
                 sendTracking("story_text_finished");
-                
                 setTimeout(() => {
                   subNarrative.classList.add("show");
                 }, 600);
