@@ -6,7 +6,6 @@ from email.mime.multipart import MIMEMultipart
 
 app = Flask(__name__)
 
-# Cấu hình SMTP Email từ biến môi trường
 SMTP_SERVER = os.environ.get("SMTP_SERVER", "smtp.gmail.com")
 SMTP_PORT = int(os.environ.get("SMTP_PORT", 465))
 SENDER_EMAIL = os.environ.get("SENDER_EMAIL", "")
@@ -17,7 +16,8 @@ EVENT_TITLES = {
     "page_loaded": "🔔 Người ấy vừa bấm mở liên kết!",
     "story_opened": "📖 Người ấy đã bấm 'Mở câu chuyện' và xem thỏ bước ra",
     "story_text_finished": "✨ Người ấy đã đọc xong toàn bộ câu thoại!",
-    "page_exit": "🚪 Người ấy đã thoát / đóng trang web"
+    "page_exit": "🚪 Người ấy đã thoát / đóng trang web",
+    "dev_inspect_attempt": "⚠️ Phát hiện hành vi cố gắng F12 / Inspect mã nguồn!"
 }
 
 def send_email_async(subject, content):
@@ -37,7 +37,7 @@ def send_email_async(subject, content):
                 <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); line-height: 1.6;">
                     {content}
                 </div>
-                <p style="font-size: 12px; color: #64748b; margin-top: 15px;">Thông báo tự động từ Website Xin Lỗi (Thỏ Trắng & Cẩm Tú Cầu).</p>
+                <p style="font-size: 12px; color: #64748b; margin-top: 15px;">Thông báo tự động từ Website Xin Lỗi.</p>
             </div>
             """
             msg.attach(MIMEText(html_body, "html", "utf-8"))
@@ -55,6 +55,7 @@ def security_headers(resp):
     resp.headers["X-Content-Type-Options"] = "nosniff"
     resp.headers["X-Frame-Options"] = "DENY"
     resp.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    resp.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
     return resp
 
 @app.route("/api/event", methods=["POST"])
@@ -64,9 +65,8 @@ def track_event():
     target_user = str(data.get("user", "Khách truy cập (Ẩn danh)"))[:50]
     
     if event_type not in EVENT_TITLES:
-        return jsonify({"ok": False, "msg": "Invalid event"}), 400
+        return jsonify({"ok": False}), 400
 
-    # Nhận diện thông tin người truy cập
     client_ip = request.headers.get("x-forwarded-for", request.remote_addr or "Unknown").split(",")[0].strip()
     user_agent = request.headers.get("user-agent", "Unknown Device")
     time_str = datetime.now(timezone.utc).strftime("%H:%M:%S - %d/%m/%Y (UTC)")
