@@ -1,110 +1,87 @@
-import os, json, time, hashlib
+from flask import Flask, request, jsonify
 from datetime import datetime, timezone
-from urllib.parse import urlparse
+import os, smtplib, threading
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
 
-from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+app = Flask(__name__)
 
-app = FastAPI()
-ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "")
-RESEND_API_KEY = os.getenv("RESEND_API_KEY", "")
-OWNER_EMAIL = os.getenv("OWNER_EMAIL", "")
-FROM_EMAIL = os.getenv("FROM_EMAIL", "onboarding@resend.dev")
-UPSTASH_URL = os.getenv("UPSTASH_REDIS_REST_URL", "")
-UPSTASH_TOKEN = os.getenv("UPSTASH_REDIS_REST_TOKEN", "")
+# Cấu hình SMTP Email từ biến môi trường
+SMTP_SERVER = os.environ.get("SMTP_SERVER", "smtp.gmail.com")
+SMTP_PORT = int(os.environ.get("SMTP_PORT", 465))
+SENDER_EMAIL = os.environ.get("SENDER_EMAIL", "")
+SENDER_PASSWORD = os.environ.get("SENDER_PASSWORD", "")
+RECEIVER_EMAIL = os.environ.get("RECEIVER_EMAIL", "")
 
-def now():
-    return datetime.now(timezone.utc).isoformat()
+EVENT_TITLES = {
+    "page_loaded": "🔔 Người ấy vừa bấm mở liên kết!",
+    "story_opened": "📖 Người ấy đã bấm 'Mở câu chuyện' và xem thỏ bước ra",
+    "story_text_finished": "✨ Người ấy đã đọc xong toàn bộ câu thoại!",
+    "page_exit": "🚪 Người ấy đã thoát / đóng trang web"
+}
 
-def client_ip(request: Request):
-    forwarded = request.headers.get("x-forwarded-for", "")
-    return (forwarded.split(",")[0].strip() if forwarded else (request.client.host if request.client else "unknown"))
+def send_email_async(subject, content):
+    if not (SENDER_EMAIL and SENDER_PASSWORD and RECEIVER_EMAIL):
+        return
 
-def ip_hash(ip):
-    salt=os.getenv("IP_HASH_SALT","change-this-salt")
-    return hashlib.sha256((salt+ip).encode()).hexdigest()[:16]
+    def _send():
+        try:
+            msg = MIMEMultipart("alternative")
+            msg["Subject"] = subject
+            msg["From"] = f"Hộp Thư Nhỏ <{SENDER_EMAIL}>"
+            msg["To"] = RECEIVER_EMAIL
 
-def upstash(command):
-    if not UPSTASH_URL or not UPSTASH_TOKEN:
-        return None
-    import urllib.request
-    req=urllib.request.Request(UPSTASH_URL, data=json.dumps(command).encode(), method="POST",
-        headers={"Authorization":f"Bearer {UPSTASH_TOKEN}","Content-Type":"application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=4) as r:
-            return json.loads(r.read().decode())
-    except Exception:
-        return None
+            html_body = f"""
+            <div style="font-family: Arial, sans-serif; padding: 20px; background: #0f172a; color: #f8fafc; border-radius: 12px; max-width: 500px;">
+                <h2 style="color: #93c5fd; margin-bottom: 16px;">{subject}</h2>
+                <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); line-height: 1.6;">
+                    {content}
+                </div>
+                <p style="font-size: 12px; color: #64748b; margin-top: 15px;">Thông báo tự động từ Website Xin Lỗi (Thỏ Trắng & Cẩm Tú Cầu).</p>
+            </div>
+            """
+            msg.attach(MIMEText(html_body, "html", "utf-8"))
 
-def save_event(event):
-    sid=event.get("session_id","unknown")
-    key=f"apology:event:{int(time.time()*1000)}:{sid}"
-    upstash(["SETEX", key, 60*60*24*30, json.dumps(event, ensure_ascii=False)])
-    upstash(["LPUSH", f"apology:session:{sid}", json.dumps(event, ensure_ascii=False)])
-    upstash(["EXPIRE", f"apology:session:{sid}", 60*60*24*30])
+            with smtplib.SMTP_SSL(SMTP_SERVER, SMTP_PORT, timeout=10) as server:
+                server.login(SENDER_EMAIL, SENDER_PASSWORD)
+                server.sendmail(SENDER_EMAIL, RECEIVER_EMAIL, msg.as_string())
+        except Exception as e:
+            print(f"[Email Error] {e}")
 
-def send_email(event):
-    if not (RESEND_API_KEY and OWNER_EMAIL):
-        return False
-    import urllib.request
-    label={
-        "link_opened":"Mở link",
-        "story_started":"Bắt đầu câu chuyện",
-        "story_text_completed":"Đã xem hết lời thoại",
-        "story_replayed":"Xem lại đoạn mở đầu",
-        "page_closed":"Rời trang"
-    }.get(event.get("event"), event.get("event","Sự kiện"))
-    sid=event.get("session_id","unknown")
-    html=f"""<div style="font-family:Arial,sans-serif;line-height:1.6">
-      <h2>🌿 Website xin lỗi — có hoạt động mới</h2>
-      <p><b>Sự kiện:</b> {label}</p>
-      <p><b>Thời gian UTC:</b> {event.get("at",now())}</p>
-      <p><b>Session:</b> {sid}</p>
-      <p><b>Tiến độ:</b> {event.get("progress","—")}</p>
-      <p><b>IP hash:</b> {event.get("ip_hash","—")}</p>
-      <hr><small>Thông báo tự động từ hệ thống website.</small>
-    </div>"""
-    body={"from":FROM_EMAIL,"to":[OWNER_EMAIL],"subject":f"🌿 Website: {label}",
-          "html":html}
-    req=urllib.request.Request("https://api.resend.com/emails",data=json.dumps(body).encode(),
-        headers={"Authorization":f"Bearer {RESEND_API_KEY}","Content-Type":"application/json"},method="POST")
-    try:
-        with urllib.request.urlopen(req,timeout=7):
-            return True
-    except Exception:
-        return False
+    threading.Thread(target=_send, daemon=True).start()
 
-@app.get("/api/health")
-def health():
-    return {"ok":True,"storage":bool(UPSTASH_URL and UPSTASH_TOKEN),"email":bool(RESEND_API_KEY and OWNER_EMAIL)}
+@app.after_request
+def security_headers(resp):
+    resp.headers["X-Content-Type-Options"] = "nosniff"
+    resp.headers["X-Frame-Options"] = "DENY"
+    resp.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    return resp
 
-@app.post("/api/track")
-async def track(request: Request):
-    try:
-        data=await request.json()
-    except Exception:
-        return JSONResponse({"ok":False,"error":"invalid_json"},status_code=400)
-    event=str(data.get("event","unknown"))[:64]
-    if event not in {"link_opened","story_started","story_text_completed","story_replayed","page_closed"}:
-        return JSONResponse({"ok":False,"error":"event_not_allowed"},status_code=400)
-    data["event"]=event
-    data["at"]=data.get("at") or now()
-    data["ip_hash"]=ip_hash(client_ip(request))
-    data["ua"]=request.headers.get("user-agent","")[:220]
-    save_event(data)
-    # Email on important milestones, not every page heartbeat.
-    if event in {"link_opened","story_started","story_text_completed"}:
-        send_email(data)
-    return {"ok":True}
+@app.route("/api/event", methods=["POST"])
+def track_event():
+    data = request.get_json(silent=True) or {}
+    event_type = str(data.get("type", ""))
+    target_user = str(data.get("user", "Khách truy cập (Ẩn danh)"))[:50]
+    
+    if event_type not in EVENT_TITLES:
+        return jsonify({"ok": False, "msg": "Invalid event"}), 400
 
-@app.get("/api/admin/session/{session_id}")
-async def admin_session(session_id: str, request: Request):
-    if not ADMIN_TOKEN or request.headers.get("x-admin-token") != ADMIN_TOKEN:
-        return JSONResponse({"error":"unauthorized"},status_code=401)
-    raw=upstash(["LRANGE",f"apology:session:{session_id}",0,200])
-    items=[]
-    if raw and raw.get("result"):
-        for x in raw["result"]:
-            try: items.append(json.loads(x))
-            except: pass
-    return {"session_id":session_id,"events":items}
+    # Nhận diện thông tin người truy cập
+    client_ip = request.headers.get("x-forwarded-for", request.remote_addr or "Unknown").split(",")[0].strip()
+    user_agent = request.headers.get("user-agent", "Unknown Device")
+    time_str = datetime.now(timezone.utc).strftime("%H:%M:%S - %d/%m/%Y (UTC)")
+
+    subject = f"[{target_user}] {EVENT_TITLES[event_type]}"
+    content = f"""
+    <p><strong>👤 Đối tượng:</strong> <span style="color: #38bdf8; font-weight: bold;">{target_user}</span></p>
+    <p><strong>🎯 Hành vi:</strong> {EVENT_TITLES[event_type]}</p>
+    <p><strong>⏰ Thời gian:</strong> {time_str}</p>
+    <p><strong>📍 Địa chỉ IP:</strong> {client_ip}</p>
+    <p><strong>📱 Thiết bị:</strong> <span style="font-size: 13px; color: #cbd5e1;">{user_agent}</span></p>
+    """
+
+    send_email_async(subject, content)
+    return jsonify({"ok": True})
+
+if __name__ == "__main__":
+    app.run(host="127.0.0.1", port=5000, debug=True)
