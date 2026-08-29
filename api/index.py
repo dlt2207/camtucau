@@ -6,7 +6,7 @@ from email.mime.multipart import MIMEMultipart
 
 app = Flask(__name__)
 
-# Cấu hình biến môi trường gửi Mail
+# Cấu hình SMTP
 SMTP_SERVER = os.environ.get("SMTP_SERVER", "smtp.gmail.com")
 SMTP_PORT = int(os.environ.get("SMTP_PORT", 465))
 SENDER_EMAIL = os.environ.get("SENDER_EMAIL", "")
@@ -15,9 +15,9 @@ RECEIVER_EMAIL = os.environ.get("RECEIVER_EMAIL", "")
 
 EVENT_TITLES = {
     "page_loaded": "🔔 Người ấy vừa bấm mở link!",
-    "story_opened": "📖 Người ấy đã bấm 'Mở câu chuyện' và xem thỏ bước ra",
-    "story_text_finished": "✨ Người ấy đã đọc xong câu thoại!",
-    "page_exit": "🚪 Người ấy đã đóng trang web",
+    "story_opened": "📖 Người ấy đã bấm 'Mở câu chuyện' và xem hoạt ảnh thỏ bước ra",
+    "story_text_finished": "✨ Người ấy đã đọc xong toàn bộ câu thoại!",
+    "page_exit": "🚪 Người ấy đã thoát trang web",
     "dev_inspect_attempt": "⚠️ Phát hiện hành vi cố gắng F12 / Inspect code!"
 }
 
@@ -50,7 +50,7 @@ def send_email_async(subject, content):
 
     threading.Thread(target=_send, daemon=True).start()
 
-# TOÀN BỘ GIAO DIỆN & DIỄN HOẠT VECTOR CHUYÊN SÂU
+# FRONTEND SỬ DỤNG CANVAS SKELETAL RENDERING THEO PHONG CÁCH UNITY
 HTML_CONTENT = """<!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -63,13 +63,6 @@ HTML_CONTENT = """<!DOCTYPE html>
   
   <style>
     :root {
-      --sky-top: #1a162b;
-      --sky-mid: #382744;
-      --sky-bottom: #66435a;
-      --ground-far: #1f363d;
-      --ground-near: #13242a;
-      --card-bg: rgba(26, 22, 43, 0.65);
-      --card-border: rgba(255, 255, 255, 0.12);
       --text-main: #fdfbf7;
       --text-sub: #cbd5e1;
       --accent: #fbcfe8;
@@ -86,107 +79,47 @@ HTML_CONTENT = """<!DOCTYPE html>
       -webkit-touch-callout: none;
     }
 
-    body {
-      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 45%, var(--sky-bottom) 75%, var(--ground-far) 85%, var(--ground-near) 100%);
-      min-height: 100vh;
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0d1117;
       font-family: var(--font-sans);
       color: var(--text-main);
-      overflow: hidden;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      position: relative;
     }
 
-    /* BẦU TRỜI & ĐỒI CỎ NGHỆ THUẬT */
-    .moon {
+    #unity-canvas {
       position: absolute;
-      top: 12%;
-      right: 18%;
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      box-shadow: -8px 8px 0 2px #fff3d1, -8px 8px 25px rgba(255, 243, 209, 0.4);
-      opacity: 0.85;
-      pointer-events: none;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
     }
 
-    .stars-layer {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
-
-    .star {
-      position: absolute;
-      background: #ffffff;
-      border-radius: 50%;
-      opacity: 0.6;
-      animation: twinkle 4s infinite ease-in-out;
-    }
-
-    @keyframes twinkle {
-      0%, 100% { opacity: 0.3; transform: scale(0.8); }
-      50% { opacity: 0.9; transform: scale(1.2); }
-    }
-
-    .hill-far {
-      position: absolute;
-      bottom: 0;
-      left: -10%;
-      width: 120%;
-      height: 160px;
-      background: radial-gradient(ellipse at center top, #233b43 0%, var(--ground-far) 70%);
-      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-      opacity: 0.9;
-      pointer-events: none;
-    }
-
-    .hill-near {
-      position: absolute;
-      bottom: -30px;
-      left: -5%;
-      width: 110%;
-      height: 140px;
-      background: radial-gradient(ellipse at center top, #182e36 0%, var(--ground-near) 80%);
-      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-      pointer-events: none;
-      box-shadow: 0 -10px 30px rgba(0,0,0,0.5);
-    }
-
-    .soft-glow {
-      position: absolute;
-      width: 500px;
-      height: 400px;
-      background: radial-gradient(circle, rgba(251, 207, 232, 0.15) 0%, rgba(244, 114, 182, 0.05) 50%, transparent 80%);
-      border-radius: 50%;
-      bottom: 60px;
-      left: 50%;
-      transform: translateX(-50%);
-      pointer-events: none;
-      filter: blur(40px);
-    }
-
-    /* MÀN 1: CARD MỞ ĐẦU */
+    /* MÀN 1: CARD LANDING */
     #scene-landing {
       position: absolute;
       z-index: 20;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
       width: 90%;
       max-width: 480px;
-      background: var(--card-bg);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--card-border);
+      background: rgba(22, 27, 46, 0.65);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 24px;
       padding: 44px 34px;
       text-align: center;
-      box-shadow: 0 25px 50px -10px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 25px 50px -10px rgba(0, 0, 0, 0.75);
       transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1), transform 1.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     #scene-landing.hide {
       opacity: 0;
-      transform: translateY(-20px) scale(0.96);
+      transform: translate(-50%, -55%) scale(0.96);
       pointer-events: none;
     }
 
@@ -239,29 +172,12 @@ HTML_CONTENT = """<!DOCTYPE html>
       box-shadow: 0 10px 25px rgba(251, 207, 232, 0.25);
     }
 
-    /* MÀN 2: CHÚ THỎ & CÂU CHUYỆN */
-    #scene-story {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      padding-bottom: 75px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 1.2s ease;
-      z-index: 10;
-    }
-
-    #scene-story.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
+    /* VÙNG DIALOGUE */
     .dialogue-box {
       position: absolute;
-      top: 18%;
+      top: 15%;
+      left: 50%;
+      transform: translateX(-50%);
       max-width: 600px;
       width: 90%;
       text-align: center;
@@ -269,176 +185,47 @@ HTML_CONTENT = """<!DOCTYPE html>
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      z-index: 15;
+      z-index: 10;
+      pointer-events: none;
     }
 
     .quote-text {
       font-family: var(--font-serif);
-      font-size: 1.95rem;
+      font-size: 2.1rem;
       font-style: italic;
       color: #ffffff;
       line-height: 1.5;
-      text-shadow: 0 4px 15px rgba(0,0,0,0.6);
+      text-shadow: 0 4px 20px rgba(0,0,0,0.8);
       min-height: 2.2em;
     }
 
     .sub-narrative {
-      font-size: 0.92rem;
+      font-size: 0.95rem;
       color: #cbd5e1;
       margin-top: 14px;
       opacity: 0;
       transform: translateY(10px);
-      transition: opacity 1.4s ease, transform 1.4s ease;
+      transition: opacity 1.5s ease, transform 1.5s ease;
       font-style: italic;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.6);
     }
 
     .sub-narrative.show {
-      opacity: 0.9;
+      opacity: 0.95;
       transform: translateY(0);
-    }
-
-    /* KHUNG THỎ DI CHUYỂN TỪ TRÁI VÀO GIỮA VÀ CÁC PHA DIỄN HOẠT */
-    .stage-character {
-      position: relative;
-      width: 240px;
-      height: 270px;
-      transform: translateX(-120vw);
-    }
-
-    /* 1. Đi chậm rãi, ngập ngừng, e sợ từ bên trái vào giữa */
-    .stage-character.play-acting {
-      animation: timidWalkIn 6.0s cubic-bezier(0.3, 0, 0.2, 1) forwards;
-    }
-
-    @keyframes timidWalkIn {
-      0% {
-        transform: translateX(-120vw) translateY(0);
-      }
-      25% {
-        transform: translateX(-65vw) translateY(-4px); /* bước ngập ngừng */
-      }
-      45% {
-        transform: translateX(-35vw) translateY(0);
-      }
-      70% {
-        transform: translateX(-10vw) translateY(-4px);
-      }
-      85% {
-        transform: translateX(2vw) translateY(0); /* hơi nhón chân dè chừng */
-      }
-      100% {
-        transform: translateX(0) translateY(0);
-      }
-    }
-
-    /* CHUYỂN ĐỘNG PHÂN TẦNG: CÚI ĐẦU SÂU -> NÂNG HOA -> NGƯỚC MẮT */
-    .bunny-rig-body {
-      transform-origin: 100px 200px;
-    }
-
-    .stage-character.play-acting .bunny-rig-body {
-      animation: deepBowAndHold 11s ease-in-out forwards;
-    }
-
-    @keyframes deepBowAndHold {
-      0%, 50% { transform: translateY(0) rotate(0deg); }
-      60% { transform: translateY(8px) rotate(8deg); } /* Cúi người tạ lỗi */
-      72% { transform: translateY(12px) rotate(12deg); } /* Cúi sâu nhất */
-      84% { transform: translateY(4px) rotate(2deg); } /* Hơi nâng người dậy */
-      100% { transform: translateY(0) rotate(0deg); }
-    }
-
-    /* ĐẦU THỎ & TAI CỤP BUỒN */
-    .bunny-rig-head {
-      transform-origin: 100px 105px;
-    }
-
-    .stage-character.play-acting .bunny-rig-head {
-      animation: headSadActing 11s ease-in-out forwards;
-    }
-
-    @keyframes headSadActing {
-      0%, 50% { transform: rotate(0deg); }
-      62% { transform: translateY(6px) rotate(15deg); } /* Cúi gập đầu tạ lỗi */
-      75% { transform: translateY(8px) rotate(18deg); }
-      86% { transform: translateY(2px) rotate(-4deg); } /* Khẽ ngước lên */
-      100% { transform: translateY(0) rotate(-2deg); } /* Ngước nhìn người ấy */
-    }
-
-    .ear-left {
-      transform-origin: 50px 75px;
-      animation: earSadDroopLeft 7s ease-in-out infinite;
-    }
-
-    .ear-right {
-      transform-origin: 75px 75px;
-      animation: earSadDroopRight 8s ease-in-out infinite;
-    }
-
-    @keyframes earSadDroopLeft {
-      0%, 100% { transform: rotate(-8deg); }
-      50% { transform: rotate(-14deg); }
-    }
-
-    @keyframes earSadDroopRight {
-      0%, 100% { transform: rotate(8deg); }
-      50% { transform: rotate(15deg); }
-    }
-
-    /* ĐÔI TAY RUN RUN NÂNG BÓ HOA */
-    .bunny-rig-arms {
-      transform-origin: 75px 150px;
-    }
-
-    .stage-character.play-acting .bunny-rig-arms {
-      animation: raiseHydrangea 11s ease-in-out forwards;
-    }
-
-    @keyframes raiseHydrangea {
-      0%, 65% { transform: translateY(0) scale(1); }
-      75% { transform: translateY(-4px) scale(1.02); }
-      88% { transform: translateY(-12px) translateX(4px) scale(1.06); } /* Dâng nhẹ bó hoa lên */
-      100% { transform: translateY(-10px) translateX(3px) scale(1.05); }
-    }
-
-    /* CHỚP MẮT ĐƯỢM BUỒN & NHỊP THỞ VỀ SAU */
-    .eye {
-      transform-origin: center;
-      animation: sadBlink 5.5s infinite;
-    }
-
-    @keyframes sadBlink {
-      0%, 94%, 100% { transform: scaleY(1); }
-      96% { transform: scaleY(0.1); }
-    }
-
-    .stage-character.play-acting .stage-breathe {
-      animation: gentleBreathe 4s ease-in-out infinite 11s;
-    }
-
-    @keyframes gentleBreathe {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-3px); }
     }
 
     @media (max-width: 600px) {
       .title { font-size: 1.8rem; }
       .quote-text { font-size: 1.45rem; }
-      .stage-character { width: 200px; height: 230px; }
-      #scene-story { padding-bottom: 60px; }
+      .dialogue-box { top: 12%; }
     }
   </style>
 </head>
 <body oncontextmenu="return false;">
 
-  <!-- Bầu trời, trăng và đồi cỏ hoàng hôn -->
-  <div class="moon"></div>
-  <div class="stars-layer" id="stars-layer"></div>
-  <div class="hill-far"></div>
-  <div class="hill-near"></div>
-  <div class="soft-glow"></div>
+  <canvas id="unity-canvas"></canvas>
 
-  <!-- Màn 1: Card mở đầu -->
   <main id="scene-landing">
     <div class="eyebrow" id="lbl-eyebrow"></div>
     <h1 class="title" id="lbl-title"></h1>
@@ -449,104 +236,13 @@ HTML_CONTENT = """<!DOCTYPE html>
     </button>
   </main>
 
-  <!-- Màn 2: Cảnh thỏ và câu chuyện -->
-  <section id="scene-story" aria-live="polite">
-    <div class="dialogue-box">
-      <p class="quote-text" id="typewriter-text"></p>
-      <p class="sub-narrative" id="sub-narrative"></p>
-    </div>
-
-    <div class="stage-character" id="character">
-      <div class="stage-breathe" style="width:100%; height:100%;">
-        <svg class="bunny-svg" viewBox="0 0 200 230" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:100%; filter: drop-shadow(0 15px 25px rgba(0,0,0,0.5));">
-          
-          <!-- Bóng đổ mặt đất -->
-          <ellipse cx="100" cy="210" rx="58" ry="9" fill="rgba(0,0,0,0.35)" />
-
-          <!-- CỤM THÂN VÀ CHÂN -->
-          <g class="bunny-rig-body">
-            <!-- Đôi bàn chân ngồi e ấp -->
-            <ellipse cx="68" cy="202" rx="16" ry="9" fill="#E8EEF5" />
-            <ellipse cx="132" cy="202" rx="16" ry="9" fill="#E8EEF5" />
-
-            <!-- Thân thỏ -->
-            <ellipse cx="100" cy="155" rx="46" ry="48" fill="#F4F8FC" />
-            <path d="M100 120 C76 120, 64 140, 64 168 C64 195, 80 202, 100 202 C120 202, 136 195, 136 168 C136 140, 124 120, 100 120 Z" fill="#FFFFFF" />
-          </g>
-
-          <!-- CỤM ĐẦU, TAI VÀ BIỂU CẢM ĐƯỢM BUỒN -->
-          <g class="bunny-rig-head">
-            <!-- Tai trái cụp buồn -->
-            <g class="ear-left">
-              <path d="M48 80 C26 25, 48 8, 58 14 C68 20, 60 60, 56 80 Z" fill="#F4F8FC" stroke="#D3E0EA" stroke-width="1.5" />
-              <path d="M49 72 C35 30, 48 20, 54 22 C58 26, 54 55, 52 72 Z" fill="#FBCFE8" opacity="0.65" />
-            </g>
-
-            <!-- Tai phải cụp buồn -->
-            <g class="ear-right">
-              <path d="M74 80 C82 18, 105 10, 114 18 C122 26, 100 62, 86 80 Z" fill="#F4F8FC" stroke="#D3E0EA" stroke-width="1.5" />
-              <path d="M80 72 C86 26, 102 22, 106 26 C108 32, 94 56, 88 72 Z" fill="#FBCFE8" opacity="0.65" />
-            </g>
-
-            <!-- Đầu tròn -->
-            <circle cx="100" cy="95" r="34" fill="#FFFFFF" stroke="#E2ECF6" stroke-width="1.2" />
-
-            <!-- Má hồng phớt nhẹ -->
-            <ellipse cx="86" cy="104" rx="7" ry="4" fill="#FDA4AF" opacity="0.55" />
-            <ellipse cx="114" cy="104" rx="7" ry="4" fill="#FDA4AF" opacity="0.55" />
-
-            <!-- Đôi mắt đượm buồn có tuyến lệ long lanh -->
-            <g>
-              <ellipse class="eye" cx="87" cy="91" rx="3.6" ry="4.2" fill="#1E293B" />
-              <circle cx="88.2" cy="89.5" r="1.4" fill="#FFFFFF" />
-              <circle cx="86" cy="92.5" r="0.8" fill="#FFFFFF" opacity="0.8" />
-              <!-- Tuyến lệ buồn -->
-              <ellipse cx="87" cy="95.5" rx="1.8" ry="0.9" fill="#93C5FD" opacity="0.75" />
-
-              <ellipse class="eye" cx="113" cy="91" rx="3.6" ry="4.2" fill="#1E293B" />
-              <circle cx="114.2" cy="89.5" r="1.4" fill="#FFFFFF" />
-              <circle cx="112" cy="92.5" r="0.8" fill="#FFFFFF" opacity="0.8" />
-              <ellipse cx="113" cy="95.5" rx="1.8" ry="0.9" fill="#93C5FD" opacity="0.75" />
-            </g>
-
-            <!-- Mũi nhỏ và khóe miệng buồn -->
-            <path d="M98 97 Q100 95 102 97 Q100 100 98 97 Z" fill="#F472B6" />
-            <path d="M100 99 L100 102 M97 104 Q100 101.5 103 104" stroke="#64748B" stroke-width="1.2" stroke-linecap="round" fill="none" />
-          </g>
-
-          <!-- CỤM TAY & BÓ HOA CẨM TÚ CẦU NÂNG LÊN -->
-          <g class="bunny-rig-arms">
-            <!-- Cuống hoa & Nơ buộc -->
-            <path d="M72 144 L60 174 M75 146 L68 176 M78 144 L76 174" stroke="#4B7A5D" stroke-width="2.2" stroke-linecap="round" />
-            <path d="M63 164 Q72 168 80 164 Q72 160 63 164 Z" fill="#F1F5F9" />
-            <path d="M68 165 L58 178 M75 165 L81 179" stroke="#CBD5E1" stroke-width="1.6" stroke-linecap="round" />
-
-            <!-- Cụm hoa cẩm tú cầu xanh pastel cánh tầng -->
-            <circle cx="58" cy="130" r="9.5" fill="#6BA3D6" />
-            <circle cx="76" cy="122" r="11" fill="#88BCED" />
-            <circle cx="90" cy="132" r="9" fill="#5F97CA" />
-            <circle cx="74" cy="140" r="10.5" fill="#A2CCF4" />
-            <circle cx="60" cy="142" r="8.5" fill="#5285B4" />
-            <circle cx="76" cy="131" r="8.5" fill="#C2E0FB" />
-
-            <circle cx="58" cy="130" r="1.8" fill="#FFFFFF" />
-            <circle cx="76" cy="122" r="2" fill="#FFFFFF" />
-            <circle cx="90" cy="132" r="1.8" fill="#FFFFFF" />
-            <circle cx="74" cy="140" r="2" fill="#FFFFFF" />
-            <circle cx="60" cy="142" r="1.6" fill="#FFFFFF" />
-
-            <!-- Đôi tay ôm dâng bó hoa -->
-            <ellipse cx="58" cy="144" rx="7.5" ry="12" transform="rotate(28 58 144)" fill="#FFFFFF" stroke="#DCE8F3" stroke-width="1.2" />
-            <ellipse cx="95" cy="147" rx="7.5" ry="12" transform="rotate(-38 95 147)" fill="#FFFFFF" stroke="#DCE8F3" stroke-width="1.2" />
-          </g>
-
-        </svg>
-      </div>
-    </div>
-  </section>
+  <div class="dialogue-box">
+    <p class="quote-text" id="typewriter-text"></p>
+    <p class="sub-narrative" id="sub-narrative"></p>
+  </div>
 
   <script>
-    // Chặn F12 & phím tắt DevTools
+    // CHỐNG F12 / INSPECT
     document.addEventListener('keydown', function(e) {
       if (
         e.key === 'F12' ||
@@ -559,7 +255,6 @@ HTML_CONTENT = """<!DOCTYPE html>
       }
     });
 
-    // Giải mã Base64 Unicode
     function _d(b64) {
       const bin = atob(b64);
       const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
@@ -589,6 +284,393 @@ HTML_CONTENT = """<!DOCTYPE html>
       }).catch(() => {});
     }
 
+    // ==========================================================
+    // PROCEDURAL SKELETAL ANIMATION ENGINE (UNITY STYLE)
+    // ==========================================================
+    const canvas = document.getElementById("unity-canvas");
+    const ctx = canvas.getContext("2d");
+
+    let width, height, groundY;
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      groundY = height * 0.82;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    // Hạt đom đóm & Sao nền
+    const fireflies = [];
+    for(let i=0; i<25; i++) {
+      fireflies.push({
+        x: Math.random() * width,
+        y: Math.random() * height * 0.8,
+        r: Math.random() * 2 + 1.2,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.3,
+        a: Math.random() * Math.PI * 2
+      });
+    }
+
+    // Trạng thái diễn hoạt (State Machine)
+    let isStoryStarted = false;
+    let animTime = 0;
+    let rabbit = {
+      x: -150,
+      targetX: 0,
+      bodyY: 0,
+      spineAngle: 0,
+      headAngle: 0,
+      earLeftAngle: -0.1,
+      earRightAngle: 0.1,
+      handsY: 0,
+      handsAngle: 0,
+      leftFootY: 0,
+      rightFootY: 0,
+      eyeSadScale: 1,
+      eyeBlink: 1,
+      tearsOpacity: 0,
+      breath: 0
+    };
+
+    function startRabbitSequence() {
+      isStoryStarted = true;
+      rabbit.targetX = width * 0.5;
+    }
+
+    // Easing hàm toán học (Unity Mathf.SmoothStep)
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function clamp(val, min, max) { return Math.max(min, Math.min(max, val)); }
+
+    // RENDER VÒNG LẶP CHÍNH (60 FPS)
+    function render() {
+      ctx.clearRect(0, 0, width, height);
+
+      // 1. Vẽ Bầu trời Hoàng hôn (Twilight Sky Gradient)
+      let skyGrad = ctx.createLinearGradient(0, 0, 0, height);
+      skyGrad.addColorStop(0, "#120e24");
+      skyGrad.addColorStop(0.45, "#2a1e3b");
+      skyGrad.addColorStop(0.72, "#583852");
+      skyGrad.addColorStop(0.85, "#1b333a");
+      skyGrad.addColorStop(1, "#0d1f24");
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Trăng khuyết mờ ảo
+      ctx.save();
+      ctx.fillStyle = "rgba(255, 245, 215, 0.85)";
+      ctx.shadowColor = "rgba(255, 245, 215, 0.4)";
+      ctx.shadowBlur = 25;
+      ctx.beginPath();
+      ctx.arc(width * 0.82, height * 0.18, 30, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath();
+      ctx.arc(width * 0.82 - 10, height * 0.18 - 4, 26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Đom đóm bay lượn
+      fireflies.forEach(f => {
+        f.x += f.vx;
+        f.y += f.vy;
+        f.a += 0.03;
+        if(f.x < 0) f.x = width;
+        if(f.x > width) f.x = 0;
+        if(f.y < 0) f.y = height * 0.8;
+        if(f.y > height * 0.8) f.y = 0;
+        let alpha = (Math.sin(f.a) + 1) * 0.4 + 0.2;
+        ctx.fillStyle = `rgba(254, 240, 138, ${alpha})`;
+        ctx.shadowColor = "rgba(254, 240, 138, 0.8)";
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      });
+
+      // 2. Vẽ Đồi cỏ xa và gần
+      ctx.fillStyle = "#16282e";
+      ctx.beginPath();
+      ctx.ellipse(width * 0.3, groundY + 40, width * 0.7, 90, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#0e1d22";
+      ctx.beginPath();
+      ctx.ellipse(width * 0.65, groundY + 60, width * 0.8, 100, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3. DIỄN HOẠT LOGIC NHÂN VẬT THỎ (SKELETAL ACTING)
+      if (isStoryStarted) {
+        animTime += 0.016; // 60fps delta
+
+        // --- GIAI ĐOẠN 1: BƯỚC VÀO RỤT RÈ (0s -> 6s) ---
+        if (animTime < 6.0) {
+          let progress = animTime / 6.0;
+          let easeWalk = Math.pow(progress, 0.8);
+          rabbit.x = lerp(-150, rabbit.targetX, easeWalk);
+
+          // Nhấc chân IK và nhấp nhô trọng tâm
+          let walkCycle = animTime * 6;
+          rabbit.bodyY = Math.abs(Math.sin(walkCycle)) * -6;
+          rabbit.leftFootY = Math.sin(walkCycle) * 7;
+          rabbit.rightFootY = -Math.sin(walkCycle) * 7;
+          rabbit.spineAngle = Math.sin(walkCycle * 0.5) * 0.05 + 0.05;
+          rabbit.earLeftAngle = -0.15 + Math.sin(walkCycle) * 0.08;
+          rabbit.earRightAngle = 0.15 - Math.sin(walkCycle) * 0.08;
+        } 
+        // --- GIAI ĐOẠN 2: DỪNG LẠI & CÚI ĐẦU SÂU TẠ LỖI (6s -> 9s) ---
+        else if (animTime < 9.0) {
+          let bowT = (animTime - 6.0) / 3.0;
+          rabbit.leftFootY = lerp(rabbit.leftFootY, 0, 0.1);
+          rabbit.rightFootY = lerp(rabbit.rightFootY, 0, 0.1);
+          rabbit.bodyY = lerp(rabbit.bodyY, 8, 0.06);
+
+          // Xương lưng và đầu cúi gập sâu
+          rabbit.spineAngle = lerp(rabbit.spineAngle, 0.28, 0.06);
+          rabbit.headAngle = lerp(rabbit.headAngle, 0.38, 0.06);
+          rabbit.earLeftAngle = lerp(rabbit.earLeftAngle, -0.32, 0.06);
+          rabbit.earRightAngle = lerp(rabbit.earRightAngle, 0.32, 0.06);
+          rabbit.handsY = lerp(rabbit.handsY, 6, 0.06);
+        } 
+        // --- GIAI ĐOẠN 3: HAI TAY RUN RUN NÂNG HOA LÊN (9s -> 11.5s) ---
+        else if (animTime < 11.5) {
+          let raiseT = (animTime - 9.0) / 2.5;
+          rabbit.bodyY = lerp(rabbit.bodyY, 2, 0.05);
+          rabbit.spineAngle = lerp(rabbit.spineAngle, 0.08, 0.05);
+          rabbit.headAngle = lerp(rabbit.headAngle, 0.12, 0.05);
+
+          // Dâng bó cẩm tú cầu lên cao & run nhẹ
+          let jitter = Math.sin(animTime * 30) * 0.8;
+          rabbit.handsY = lerp(rabbit.handsY, -18 + jitter, 0.06);
+          rabbit.handsAngle = lerp(rabbit.handsAngle, -0.15, 0.06);
+          rabbit.tearsOpacity = lerp(rabbit.tearsOpacity, 0.8, 0.05);
+        } 
+        // --- GIAI ĐOẠN 4: NGƯỚC MẮT NHÌN LÊN & THỞ NHẸ (11.5s+) ---
+        else {
+          rabbit.breath = Math.sin(animTime * 2) * 2;
+          rabbit.bodyY = rabbit.breath;
+          rabbit.spineAngle = lerp(rabbit.spineAngle, 0, 0.05);
+          rabbit.headAngle = lerp(rabbit.headAngle, -0.08, 0.05); // Ngước lên
+          rabbit.earLeftAngle = lerp(rabbit.earLeftAngle, -0.18 + Math.sin(animTime * 1.5) * 0.03, 0.05);
+          rabbit.earRightAngle = lerp(rabbit.earRightAngle, 0.18 - Math.sin(animTime * 1.5) * 0.03, 0.05);
+          rabbit.handsY = -15 + rabbit.breath * 0.5;
+        }
+
+        // Chớp mắt ngẫu nhiên
+        if (Math.sin(animTime * 2.5) > 0.96) {
+          rabbit.eyeBlink = 0.1;
+        } else {
+          rabbit.eyeBlink = lerp(rabbit.eyeBlink, 1, 0.25);
+        }
+      }
+
+      // 4. RENDER KHUNG XƯƠNG CHÚ THỎ (SKELETAL CANVAS DRAW)
+      if (rabbit.x > -120) {
+        ctx.save();
+        ctx.translate(rabbit.x, groundY + rabbit.bodyY);
+
+        // Bóng đổ theo nhịp thở & di chuyển
+        ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 52 + rabbit.bodyY * 0.5, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Bàn chân sau/ngồi
+        ctx.fillStyle = "#E4ECF4";
+        ctx.beginPath();
+        ctx.ellipse(-26, -4 + rabbit.leftFootY, 14, 8, -0.1, 0, Math.PI * 2);
+        ctx.ellipse(26, -4 + rabbit.rightFootY, 14, 8, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Xương Cột Sống (Spine & Thân)
+        ctx.save();
+        ctx.rotate(rabbit.spineAngle);
+
+        ctx.fillStyle = "#F8FAFD";
+        ctx.beginPath();
+        ctx.ellipse(0, -42, 38, 42, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Bụng trắng mềm
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.ellipse(0, -38, 30, 34, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Xương Cổ & Đầu
+        ctx.save();
+        ctx.translate(0, -78);
+        ctx.rotate(rabbit.headAngle);
+
+        // Tai trái cụp buồn
+        ctx.save();
+        ctx.translate(-16, -18);
+        ctx.rotate(rabbit.earLeftAngle);
+        ctx.fillStyle = "#F2F6FA";
+        ctx.strokeStyle = "#D1DEEB";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(0, -34, 11, 38, -0.08, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#FBCFE8";
+        ctx.beginPath();
+        ctx.ellipse(0, -32, 6, 26, -0.08, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Tai phải cụp buồn
+        ctx.save();
+        ctx.translate(16, -18);
+        ctx.rotate(rabbit.earRightAngle);
+        ctx.fillStyle = "#F2F6FA";
+        ctx.strokeStyle = "#D1DEEB";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(0, -34, 11, 38, 0.08, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#FBCFE8";
+        ctx.beginPath();
+        ctx.ellipse(0, -32, 6, 26, 0.08, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Đầu thỏ
+        ctx.fillStyle = "#FFFFFF";
+        ctx.strokeStyle = "#E2ECF6";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 32, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Má hồng
+        ctx.fillStyle = "rgba(253, 164, 175, 0.55)";
+        ctx.beginPath();
+        ctx.ellipse(-14, 8, 6, 3.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(14, 8, 6, 3.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Mắt đượm buồn có chớp mắt (Skeletal Eye)
+        ctx.save();
+        ctx.scale(1, rabbit.eyeBlink);
+
+        // Mắt trái
+        ctx.fillStyle = "#1E293B";
+        ctx.beginPath();
+        ctx.ellipse(-12, -2, 3.5, 4.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(-10.5, -4, 1.4, 0, Math.PI * 2);
+        ctx.arc(-13, 0, 0.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Mắt phải
+        ctx.fillStyle = "#1E293B";
+        ctx.beginPath();
+        ctx.ellipse(12, -2, 3.5, 4.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(13.5, -4, 1.4, 0, Math.PI * 2);
+        ctx.arc(11, 0, 0.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Giọt lệ long lanh
+        if (rabbit.tearsOpacity > 0) {
+          ctx.fillStyle = `rgba(147, 197, 253, ${rabbit.tearsOpacity})`;
+          ctx.beginPath();
+          ctx.ellipse(-12, 4, 1.8, 1, 0, 0, Math.PI * 2);
+          ctx.ellipse(12, 4, 1.8, 1, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Mũi & Miệng buồn
+        ctx.fillStyle = "#F472B6";
+        ctx.beginPath();
+        ctx.ellipse(0, 3, 2.5, 1.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#64748B";
+        ctx.lineWidth = 1.2;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-3, 8);
+        ctx.quadraticCurveTo(0, 5.5, 3, 8);
+        ctx.stroke();
+
+        ctx.restore(); // Hết Đầu
+
+        // CÁNH TAY & BÓ HOA CẨM TÚ CẦU (NÂNG LÊN THEO XƯƠNG TAY)
+        ctx.save();
+        ctx.translate(0, -32 + rabbit.handsY);
+        ctx.rotate(rabbit.handsAngle);
+
+        // Bó hoa cẩm tú cầu xanh
+        ctx.save();
+        ctx.translate(-2, -18);
+
+        // Cuống & Nơ
+        ctx.strokeStyle = "#4B7A5D";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(0, 10); ctx.lineTo(-6, 32);
+        ctx.moveTo(2, 12); ctx.lineTo(2, 34);
+        ctx.moveTo(4, 10); ctx.lineTo(8, 32);
+        ctx.stroke();
+
+        ctx.fillStyle = "#F1F5F9";
+        ctx.beginPath();
+        ctx.ellipse(0, 24, 8, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cụm hoa tú cầu xanh pastel xếp lớp
+        const flowerBlobs = [
+          {x: -12, y: -8, r: 10, c: "#6BA3D6"},
+          {x: 6, y: -16, r: 11.5, c: "#88BCED"},
+          {x: 18, y: -6, r: 9.5, c: "#5F97CA"},
+          {x: 3, y: 3, r: 11, c: "#A2CCF4"},
+          {x: -10, y: 6, r: 9, c: "#5285B4"},
+          {x: 4, y: -7, r: 9, c: "#C2E0FB"}
+        ];
+        flowerBlobs.forEach(b => {
+          ctx.fillStyle = b.c;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#FFFFFF";
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+
+        // Đôi tay ôm dâng
+        ctx.fillStyle = "#FFFFFF";
+        ctx.strokeStyle = "#DCE8F3";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(-18, -4, 7, 11, 0.5, 0, Math.PI * 2);
+        ctx.ellipse(18, -4, 7, 11, -0.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.restore(); // Hết Tay & Hoa
+
+        ctx.restore(); // Hết Thân
+        ctx.restore(); // Hết Toàn Bộ Thỏ
+      }
+
+      requestAnimationFrame(render);
+    }
+    requestAnimationFrame(render);
+
+    // ==========================================================
+    // KHỞI ĐỘNG CÂU CHUYỆN & TYPING DIALOGUE
+    // ==========================================================
     document.addEventListener("DOMContentLoaded", () => {
       sendTracking("page_loaded");
 
@@ -597,24 +679,8 @@ HTML_CONTENT = """<!DOCTYPE html>
       document.getElementById("lbl-desc").textContent = _d(_c.d);
       document.getElementById("lbl-btn").textContent = _d(_c.b);
 
-      // Tạo sao đêm lấp lánh trên nền trời
-      const starsLayer = document.getElementById("stars-layer");
-      for (let i = 0; i < 25; i++) {
-        const star = document.createElement("div");
-        star.className = "star";
-        star.style.width = `${Math.random() * 2.5 + 1.2}px`;
-        star.style.height = star.style.width;
-        star.style.top = `${Math.random() * 55}%`;
-        star.style.left = `${Math.random() * 100}%`;
-        star.style.animationDelay = `${Math.random() * 4}s`;
-        star.style.animationDuration = `${Math.random() * 3 + 3}s`;
-        starsLayer.appendChild(star);
-      }
-
       const btnStart = document.getElementById("btn-start");
       const landing = document.getElementById("scene-landing");
-      const story = document.getElementById("scene-story");
-      const character = document.getElementById("character");
       const textEl = document.getElementById("typewriter-text");
       const subNarrative = document.getElementById("sub-narrative");
       const fullText = _d(_c.q);
@@ -624,14 +690,12 @@ HTML_CONTENT = """<!DOCTYPE html>
         sendTracking("story_opened");
         landing.classList.add("hide");
 
+        // Bắt đầu chuỗi diễn hoạt xương của thỏ
         setTimeout(() => {
           landing.style.display = "none";
-          story.classList.add("active");
+          startRabbitSequence();
 
-          // Bắt đầu chuỗi diễn hoạt rụt rè bước vào -> cúi đầu -> nâng hoa
-          character.classList.add("play-acting");
-
-          // Gõ chữ đúng thời điểm thỏ ngước mắt nhìn lên
+          // Khi thỏ hoàn thành pha cúi đầu và dâng hoa (sau ~10s), bắt đầu gõ lời thoại
           setTimeout(() => {
             let index = 0;
             const typingInterval = setInterval(() => {
@@ -646,7 +710,7 @@ HTML_CONTENT = """<!DOCTYPE html>
                 }, 800);
               }
             }, 85);
-          }, 6500);
+          }, 9500);
 
         }, 1000);
       });
