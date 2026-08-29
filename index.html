@@ -6,19 +6,18 @@
   <title>Một góc nhỏ • Chưa nói hết</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Nunito:wght@300;400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
   
   <style>
     :root {
-      --bg-top: #1c232c;
-      --bg-bottom: #0e1217;
-      --card-bg: rgba(255, 255, 255, 0.05);
-      --card-border: rgba(255, 255, 255, 0.12);
-      --text-main: #f0f4f8;
+      --bg-sky: #0b1118;
+      --card-bg: rgba(18, 26, 38, 0.45);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --text-main: #f8fafc;
       --text-sub: #94a3b8;
       --accent: #93c5fd;
       --font-serif: 'Cormorant Garamond', serif;
-      --font-sans: 'Nunito', sans-serif;
+      --font-sans: 'Plus Jakarta Sans', sans-serif;
     }
 
     * {
@@ -29,7 +28,7 @@
     }
 
     body {
-      background: radial-gradient(circle at 50% 45%, #283442 0%, var(--bg-top) 55%, var(--bg-bottom) 100%);
+      background: radial-gradient(circle at 50% 30%, #1e293b 0%, #0f172a 45%, var(--bg-sky) 100%);
       min-height: 100vh;
       font-family: var(--font-sans);
       color: var(--text-main);
@@ -40,17 +39,32 @@
       position: relative;
     }
 
-    .ambient-glow {
+    /* Đèn chiếu nghệ thuật & Bụi sao lấp lánh */
+    .spotlight {
       position: absolute;
-      width: 500px;
-      height: 500px;
-      background: radial-gradient(circle, rgba(147, 197, 253, 0.14) 0%, rgba(255, 255, 255, 0) 70%);
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(147, 197, 253, 0.15) 0%, rgba(56, 189, 248, 0.05) 40%, transparent 70%);
       border-radius: 50%;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
       pointer-events: none;
-      filter: blur(45px);
+      filter: blur(50px);
+    }
+
+    .star {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: floatParticle 8s infinite linear;
+    }
+
+    @keyframes floatParticle {
+      0% { transform: translateY(0) scale(0.8); opacity: 0; }
+      50% { opacity: 0.8; }
+      100% { transform: translateY(-120px) scale(1.2); opacity: 0; }
     }
 
     /* ================== MÀN 1: CARD MỞ ĐẦU ================== */
@@ -58,15 +72,15 @@
       position: absolute;
       z-index: 10;
       width: 90%;
-      max-width: 460px;
+      max-width: 480px;
       background: var(--card-bg);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
       border: 1px solid var(--card-border);
-      border-radius: 20px;
-      padding: 40px 32px;
+      border-radius: 24px;
+      padding: 44px 34px;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
       transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1), transform 1.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
@@ -77,52 +91,55 @@
     }
 
     .eyebrow {
-      font-size: 0.85rem;
-      letter-spacing: 0.15em;
+      font-size: 0.82rem;
+      letter-spacing: 0.2em;
       text-transform: uppercase;
       color: var(--accent);
-      margin-bottom: 12px;
-      opacity: 0.9;
+      margin-bottom: 14px;
+      font-weight: 500;
     }
 
     .title {
       font-family: var(--font-serif);
-      font-size: 1.85rem;
+      font-size: 2.1rem;
       font-weight: 600;
       color: #ffffff;
-      margin-bottom: 14px;
-      line-height: 1.35;
+      margin-bottom: 16px;
+      line-height: 1.3;
     }
 
     .description {
-      font-size: 0.95rem;
+      font-size: 0.96rem;
       color: var(--text-sub);
-      line-height: 1.65;
-      margin-bottom: 28px;
+      line-height: 1.7;
+      margin-bottom: 32px;
+      font-weight: 300;
     }
 
     .btn-open {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 12px 28px;
+      gap: 10px;
+      padding: 13px 32px;
       background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 30px;
-      color: #fff;
-      font-size: 0.95rem;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 40px;
+      color: #ffffff;
+      font-size: 0.96rem;
+      font-weight: 500;
       font-family: var(--font-sans);
       cursor: pointer;
-      transition: all 0.3s ease;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     .btn-open:hover {
-      background: rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.18);
       border-color: var(--accent);
       transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(147, 197, 253, 0.2);
     }
 
-    /* ================== MÀN 2: CHÚ THỎ & CÂU THOẠI ================== */
+    /* ================== MÀN 2: CHÚ THỎ & CÂU CHUYỆN ================== */
     #scene-story {
       position: absolute;
       inset: 0;
@@ -141,8 +158,8 @@
     }
 
     .dialogue-box {
-      min-height: 110px;
-      max-width: 580px;
+      min-height: 120px;
+      max-width: 600px;
       width: 90%;
       text-align: center;
       margin-bottom: 25px;
@@ -150,37 +167,39 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      z-index: 5;
     }
 
     .quote-text {
       font-family: var(--font-serif);
-      font-size: 1.7rem;
+      font-size: 1.85rem;
       font-style: italic;
-      color: #f8fafc;
+      color: #ffffff;
       line-height: 1.5;
-      min-height: 2.2em;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.5);
     }
 
     .sub-narrative {
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       color: #94a3b8;
-      margin-top: 10px;
+      margin-top: 14px;
       opacity: 0;
-      transform: translateY(8px);
+      transform: translateY(10px);
       transition: opacity 1.2s ease, transform 1.2s ease;
+      font-style: italic;
     }
 
     .sub-narrative.show {
-      opacity: 0.9;
+      opacity: 0.85;
       transform: translateY(0);
     }
 
-    /* KHUNG THỎ DI CHUYỂN TỪ NGOÀI BÊN TRÁI VÀO GIỮA */
+    /* KHUNG THỎ DI CHUYỂN TỪ BÊN TRÁI VÀO CHÍNH GIỮA */
     .stage-character {
       position: relative;
-      width: 220px;
-      height: 240px;
-      transform: translateX(-120vw); /* Nằm ngoài rìa trái màn hình */
+      width: 240px;
+      height: 260px;
+      transform: translateX(-120vw);
     }
 
     .stage-character.walk-in {
@@ -192,20 +211,19 @@
         transform: translateX(-120vw);
       }
       35% {
-        transform: translateX(-35vw) translateY(-7px);
+        transform: translateX(-35vw) translateY(-8px);
       }
       60% {
         transform: translateX(-10vw) translateY(0px);
       }
       80% {
-        transform: translateX(3vw) translateY(-4px); /* Lố nhẹ tạo đà tự nhiên */
+        transform: translateX(3vw) translateY(-4px);
       }
       100% {
-        transform: translateX(0) translateY(0); /* Dừng ở vị trí cân bằng */
+        transform: translateX(0) translateY(0);
       }
     }
 
-    /* Nhịp thở & nhấp nhô nhẹ sau khi thỏ đã đứng yên */
     .bunny-wrapper {
       position: relative;
       width: 100%;
@@ -224,10 +242,10 @@
     .bunny-svg {
       width: 100%;
       height: 100%;
-      filter: drop-shadow(0 15px 25px rgba(0, 0, 0, 0.45));
+      filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.6));
     }
 
-    /* Animation tai cụp và chớp mắt */
+    /* Animation tai và mắt */
     .ear-left {
       transform-origin: 45px 75px;
       animation: earTwitchLeft 6s ease-in-out infinite;
@@ -260,7 +278,6 @@
       97% { transform: scaleY(0.1); }
     }
 
-    /* Bó hoa cẩm tú cầu đung đưa khẽ */
     .hydrangea-bouquet {
       transform-origin: 70px 145px;
       animation: flowerSway 3.6s ease-in-out infinite 4.2s;
@@ -272,21 +289,20 @@
     }
 
     @media (max-width: 600px) {
-      .quote-text {
-        font-size: 1.35rem;
-      }
-      .stage-character {
-        width: 185px;
-        height: 205px;
-      }
+      .title { font-size: 1.75rem; }
+      .quote-text { font-size: 1.4rem; }
+      .stage-character { width: 190px; height: 210px; }
     }
   </style>
 </head>
 <body>
 
-  <div class="ambient-glow"></div>
+  <div class="spotlight"></div>
 
-  <!-- Màn 1: Landing -->
+  <!-- Tạo 15 hạt bụi sao trôi nổi mờ ảo -->
+  <div id="stars-container"></div>
+
+  <!-- Màn 1: Card mở đầu -->
   <main id="scene-landing">
     <div class="eyebrow">một góc nhỏ • chưa nói hết</div>
     <h1 class="title">Có một bó hoa đang chờ em.</h1>
@@ -297,7 +313,7 @@
     </button>
   </main>
 
-  <!-- Màn 2: Cảnh thỏ và lời thoại -->
+  <!-- Màn 2: Cảnh thỏ & Câu thoại -->
   <section id="scene-story" aria-live="polite">
     <div class="dialogue-box">
       <p class="quote-text" id="typewriter-text"></p>
@@ -308,9 +324,9 @@
       <div class="bunny-wrapper">
         <svg class="bunny-svg" viewBox="0 0 200 220" fill="none" xmlns="http://www.w3.org/2000/svg">
           <!-- Bóng đổ -->
-          <ellipse cx="100" cy="205" rx="55" ry="8" fill="rgba(0,0,0,0.3)" />
+          <ellipse cx="100" cy="205" rx="55" ry="8" fill="rgba(0,0,0,0.35)" />
 
-          <!-- Chân -->
+          <!-- Chân thỏ -->
           <ellipse cx="68" cy="195" rx="16" ry="10" fill="#E8EEF5" />
           <ellipse cx="132" cy="195" rx="16" ry="10" fill="#E8EEF5" />
 
@@ -332,44 +348,41 @@
 
           <!-- Đầu thỏ -->
           <circle cx="100" cy="92" r="34" fill="#FFFFFF" stroke="#E2ECF6" stroke-width="1" />
-          <ellipse cx="88" cy="100" rx="6" ry="3.5" fill="#FFCCD5" opacity="0.6" />
-          <ellipse cx="112" cy="100" rx="6" ry="3.5" fill="#FFCCD5" opacity="0.6" />
+          <ellipse cx="88" cy="100" rx="6" ry="3.5" fill="#FFCCD5" opacity="0.65" />
+          <ellipse cx="112" cy="100" rx="6" ry="3.5" fill="#FFCCD5" opacity="0.65" />
 
-          <!-- Mắt -->
-          <circle class="eye" cx="87" cy="88" r="3.2" fill="#2D3748" />
-          <circle cx="88" cy="86.8" r="1.1" fill="#FFFFFF" />
-          <circle class="eye" cx="113" cy="88" r="3.2" fill="#2D3748" />
-          <circle cx="114" cy="86.8" r="1.1" fill="#FFFFFF" />
+          <!-- Mắt long lanh -->
+          <circle class="eye" cx="87" cy="88" r="3.4" fill="#2D3748" />
+          <circle cx="88" cy="86.8" r="1.2" fill="#FFFFFF" />
+          <circle class="eye" cx="113" cy="88" r="3.4" fill="#2D3748" />
+          <circle cx="114" cy="86.8" r="1.2" fill="#FFFFFF" />
 
-          <!-- Mũi miệng -->
+          <!-- Mũi & Miệng -->
           <path d="M98 94 Q100 92 102 94 Q100 97 98 94 Z" fill="#F497AA" />
-          <path d="M100 96 L100 99 M97 99 Q100 101 103 99" stroke="#718096" stroke-width="1" stroke-linecap="round" fill="none" />
+          <path d="M100 96 L100 99 M97 99 Q100 101 103 99" stroke="#718096" stroke-width="1.2" stroke-linecap="round" fill="none" />
 
           <!-- BÓ HOA CẨM TÚ CẦU XANH -->
           <g class="hydrangea-bouquet">
-            <!-- Cuống hoa -->
-            <path d="M72 145 L62 172 M75 147 L70 174 M78 145 L78 172" stroke="#4A7C59" stroke-width="2" stroke-linecap="round" />
-            <!-- Nơ -->
+            <path d="M72 145 L62 172 M75 147 L70 174 M78 145 L78 172" stroke="#4A7C59" stroke-width="2.2" stroke-linecap="round" />
             <path d="M64 162 Q72 166 78 162 Q72 158 64 162 Z" fill="#E2E8F0" />
             <path d="M68 163 L60 174 M74 163 L79 175" stroke="#CBD5E1" stroke-width="1.5" stroke-linecap="round" />
 
-            <!-- Cụm hoa cẩm tú cầu -->
-            <circle cx="60" cy="132" r="9" fill="#70A8D6" />
-            <circle cx="76" cy="126" r="10" fill="#89BDEB" />
-            <circle cx="88" cy="135" r="8.5" fill="#6296C4" />
-            <circle cx="74" cy="142" r="9.5" fill="#A3CDF5" />
-            <circle cx="62" cy="144" r="8" fill="#5284B0" />
-            <circle cx="75" cy="134" r="7.5" fill="#BFE0FA" />
+            <!-- Các cánh hoa cẩm tú cầu xếp tầng -->
+            <circle cx="60" cy="132" r="9.5" fill="#70A8D6" />
+            <circle cx="76" cy="126" r="10.5" fill="#89BDEB" />
+            <circle cx="88" cy="135" r="9" fill="#6296C4" />
+            <circle cx="74" cy="142" r="10" fill="#A3CDF5" />
+            <circle cx="62" cy="144" r="8.5" fill="#5284B0" />
+            <circle cx="75" cy="134" r="8" fill="#BFE0FA" />
 
-            <!-- Tâm cánh hoa -->
-            <circle cx="60" cy="132" r="1.5" fill="#FFFFFF" />
-            <circle cx="76" cy="126" r="1.5" fill="#FFFFFF" />
-            <circle cx="88" cy="135" r="1.5" fill="#FFFFFF" />
-            <circle cx="74" cy="142" r="1.5" fill="#FFFFFF" />
-            <circle cx="62" cy="144" r="1.5" fill="#FFFFFF" />
+            <circle cx="60" cy="132" r="1.8" fill="#FFFFFF" />
+            <circle cx="76" cy="126" r="1.8" fill="#FFFFFF" />
+            <circle cx="88" cy="135" r="1.8" fill="#FFFFFF" />
+            <circle cx="74" cy="142" r="1.8" fill="#FFFFFF" />
+            <circle cx="62" cy="144" r="1.8" fill="#FFFFFF" />
           </g>
 
-          <!-- Tay ôm hoa -->
+          <!-- Đôi tay thỏ -->
           <ellipse cx="60" cy="145" rx="7" ry="11" transform="rotate(25 60 145)" fill="#FFFFFF" stroke="#E2ECF6" stroke-width="1" />
           <ellipse cx="94" cy="148" rx="7" ry="11" transform="rotate(-35 94 148)" fill="#FFFFFF" stroke="#E2ECF6" stroke-width="1" />
         </svg>
@@ -378,20 +391,37 @@
   </section>
 
   <script>
-    function sendLog(type, section = "") {
+    // Lấy thông tin người nhận từ URL (?to=name hoặc ?u=name)
+    const urlParams = new URLSearchParams(window.location.search);
+    const targetUser = urlParams.get("to") || urlParams.get("u") || urlParams.get("user") || "Người ấy";
+
+    // Tạo các hạt bụi phát sáng bay tự do
+    const starsContainer = document.getElementById("stars-container");
+    for (let i = 0; i < 18; i++) {
+      const star = document.createElement("div");
+      star.className = "star";
+      star.style.width = `${Math.random() * 3 + 1.5}px`;
+      star.style.height = star.style.width;
+      star.style.top = `${Math.random() * 100}%`;
+      star.style.left = `${Math.random() * 100}%`;
+      star.style.animationDelay = `${Math.random() * 6}s`;
+      star.style.animationDuration = `${Math.random() * 5 + 6}s`;
+      starsContainer.appendChild(star);
+    }
+
+    function sendTracking(type) {
       fetch("/api/event", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           type: type,
-          section: section,
-          path: window.location.pathname
+          user: targetUser
         })
       }).catch(() => {});
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      sendLog("page_loaded", "landing");
+      sendTracking("page_loaded");
 
       const btnStart = document.getElementById("btn-start");
       const landing = document.getElementById("scene-landing");
@@ -403,19 +433,18 @@
       const fullText = "“Hoa không có tội, người có tội, hoa để nâng niu.”";
 
       btnStart.addEventListener("click", () => {
-        sendLog("story_opened", "character_scene");
+        sendTracking("story_opened");
 
-        // 1. Ẩn card mở đầu
         landing.classList.add("hide");
 
         setTimeout(() => {
           landing.style.display = "none";
           story.classList.add("active");
 
-          // 2. Kích hoạt animation thỏ đi từ bên trái vào giữa
+          // Thỏ bắt đầu di chuyển từ ngoài bên trái vào giữa
           character.classList.add("walk-in");
 
-          // 3. Khi thỏ gần tới giữa (sau ~3s), bắt đầu gõ từng chữ
+          // Bắt đầu gõ từng chữ khi thỏ vừa vào giữa
           setTimeout(() => {
             let index = 0;
             const typingInterval = setInterval(() => {
@@ -424,7 +453,7 @@
                 index++;
               } else {
                 clearInterval(typingInterval);
-                sendLog("story_text_finished", "full_quote");
+                sendTracking("story_text_finished");
                 
                 setTimeout(() => {
                   subNarrative.classList.add("show");
@@ -437,7 +466,7 @@
       });
 
       window.addEventListener("beforeunload", () => {
-        sendLog("page_exit", "session_end");
+        sendTracking("page_exit");
       });
     });
   </script>
