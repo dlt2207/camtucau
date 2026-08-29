@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Một góc nhỏ • Chưa nói hết</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Nunito:wght@300;400;600&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-top: #1c232c;
+      --bg-bottom: #0e1217;
+      --card-bg: rgba(255, 255, 255, 0.05);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --text-main: #f0f4f8;
+      --text-sub: #94a3b8;
+      --accent: #93c5fd;
+      --font-serif: 'Cormorant Garamond', serif;
+      --font-sans: 'Nunito', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 45%, #283442 0%, var(--bg-top) 55%, var(--bg-bottom) 100%);
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      color: var(--text-main);
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    .ambient-glow {
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(147, 197, 253, 0.14) 0%, rgba(255, 255, 255, 0) 70%);
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      filter: blur(45px);
+    }
+
+    /* ================== MÀN 1: CARD MỞ ĐẦU ================== */
+    #scene-landing {
+      position: absolute;
+      z-index: 10;
+      width: 90%;
+      max-width: 460px;
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 40px 32px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1), transform 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    #scene-landing.hide {
+      opacity: 0;
+      transform: translateY(-20px) scale(0.96);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      font-size: 0.85rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+      opacity: 0.9;
+    }
+
+    .title {
+      font-family: var(--font-serif);
+      font-size: 1.85rem;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 14px;
+      line-height: 1.35;
+    }
+
+    .description {
+      font-size: 0.95rem;
+      color: var(--text-sub);
+      line-height: 1.65;
+      margin-bottom: 28px;
+    }
+
+    .btn-open {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 28px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 30px;
+      color: #fff;
+      font-size: 0.95rem;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-open:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    /* ================== MÀN 2: CHÚ THỎ & CÂU THOẠI ================== */
+    #scene-story {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1s ease;
+    }
+
+    #scene-story.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .dialogue-box {
+      min-height: 110px;
+      max-width: 580px;
+      width: 90%;
+      text-align: center;
+      margin-bottom: 25px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .quote-text {
+      font-family: var(--font-serif);
+      font-size: 1.7rem;
+      font-style: italic;
+      color: #f8fafc;
+      line-height: 1.5;
+      min-height: 2.2em;
+    }
+
+    .sub-narrative {
+      font-size: 0.88rem;
+      color: #94a3b8;
+      margin-top: 10px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 1.2s ease, transform 1.2s ease;
+    }
+
+    .sub-narrative.show {
+      opacity: 0.9;
+      transform: translateY(0);
+    }
+
+    /* KHUNG THỎ DI CHUYỂN TỪ NGOÀI BÊN TRÁI VÀO GIỮA */
+    .stage-character {
+      position: relative;
+      width: 220px;
+      height: 240px;
+      transform: translateX(-120vw); /* Nằm ngoài rìa trái màn hình */
+    }
+
+    .stage-character.walk-in {
+      animation: walkIntoCenter 4.2s cubic-bezier(0.25, 1, 0.35, 1) forwards;
+    }
+
+    @keyframes walkIntoCenter {
+      0% {
+        transform: translateX(-120vw);
+      }
+      35% {
+        transform: translateX(-35vw) translateY(-7px);
+      }
+      60% {
+        transform: translateX(-10vw) translateY(0px);
+      }
+      80% {
+        transform: translateX(3vw) translateY(-4px); /* Lố nhẹ tạo đà tự nhiên */
+      }
+      100% {
+        transform: translateX(0) translateY(0); /* Dừng ở vị trí cân bằng */
+      }
+    }
+
+    /* Nhịp thở & nhấp nhô nhẹ sau khi thỏ đã đứng yên */
+    .bunny-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .stage-character.walk-in .bunny-wrapper {
+      animation: characterBreathe 3.6s ease-in-out infinite 4.2s;
+    }
+
+    @keyframes characterBreathe {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      50% { transform: translateY(-5px) scaleY(1.015); }
+    }
+
+    .bunny-svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 15px 25px rgba(0, 0, 0, 0.45));
+    }
+
+    /* Animation tai cụp và chớp mắt */
+    .ear-left {
+      transform-origin: 45px 75px;
+      animation: earTwitchLeft 6s ease-in-out infinite;
+    }
+
+    .ear-right {
+      transform-origin: 75px 75px;
+      animation: earTwitchRight 7s ease-in-out infinite;
+    }
+
+    @keyframes earTwitchLeft {
+      0%, 80%, 100% { transform: rotate(0deg); }
+      85% { transform: rotate(-4deg); }
+      90% { transform: rotate(1deg); }
+    }
+
+    @keyframes earTwitchRight {
+      0%, 75%, 100% { transform: rotate(0deg); }
+      82% { transform: rotate(5deg); }
+      88% { transform: rotate(-2deg); }
+    }
+
+    .eye {
+      transform-origin: center;
+      animation: eyeBlink 5s infinite;
+    }
+
+    @keyframes eyeBlink {
+      0%, 95%, 100% { transform: scaleY(1); }
+      97% { transform: scaleY(0.1); }
+    }
+
+    /* Bó hoa cẩm tú cầu đung đưa khẽ */
+    .hydrangea-bouquet {
+      transform-origin: 70px 145px;
+      animation: flowerSway 3.6s ease-in-out infinite 4.2s;
+    }
+
+    @keyframes flowerSway {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-2.5deg); }
+    }
+
+    @media (max-width: 600px) {
+      .quote-text {
+        font-size: 1.35rem;
+      }
+      .stage-character {
+        width: 185px;
+        height: 205px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-glow"></div>
+
+  <!-- Màn 1: Landing -->
+  <main id="scene-landing">
+    <div class="eyebrow">một góc nhỏ • chưa nói hết</div>
+    <h1 class="title">Có một bó hoa đang chờ em.</h1>
+    <p class="description">Không phải một lời bào chữa. Chỉ là một câu chuyện nhỏ, được kể chậm thôi.</p>
+    <button class="btn-open" id="btn-start" aria-label="Mở câu chuyện">
+      <span>Mở câu chuyện</span>
+      <span>→</span>
+    </button>
+  </main>
+
+  <!-- Màn 2: Cảnh thỏ và lời thoại -->
+  <section id="scene-story" aria-live="polite">
+    <div class="dialogue-box">
+      <p class="quote-text" id="typewriter-text"></p>
+      <p class="sub-narrative" id="sub-narrative">— chú thỏ đặt bó hoa xuống, rồi ngước lên nhìn em —</p>
+    </div>
+
+    <div class="stage-character" id="character">
+      <div class="bunny-wrapper">
+        <svg class="bunny-svg" viewBox="0 0 200 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Bóng đổ -->
+          <ellipse cx="100" cy="205" rx="55" ry="8" fill="rgba(0,0,0,0.3)" />
+
+          <!-- Chân -->
+          <ellipse cx="68" cy="195" rx="16" ry="10" fill="#E8EEF5" />
+          <ellipse cx="132" cy="195" rx="16" ry="10" fill="#E8EEF5" />
+
+          <!-- Tai trái -->
+          <g class="ear-left">
+            <path d="M45 78 C30 20, 52 5, 62 10 C72 15, 62 55, 55 78 Z" fill="#F4F8FC" stroke="#D1DEEB" stroke-width="1.5" />
+            <path d="M47 70 C38 30, 52 20, 58 22 C62 26, 56 55, 52 70 Z" fill="#FAD2E1" opacity="0.65" />
+          </g>
+
+          <!-- Tai phải -->
+          <g class="ear-right">
+            <path d="M75 78 C80 15, 102 5, 112 12 C120 20, 98 55, 85 78 Z" fill="#F4F8FC" stroke="#D1DEEB" stroke-width="1.5" />
+            <path d="M80 70 C85 24, 100 18, 105 22 C108 28, 93 55, 87 70 Z" fill="#FAD2E1" opacity="0.65" />
+          </g>
+
+          <!-- Thân thỏ -->
+          <ellipse cx="100" cy="150" rx="46" ry="50" fill="#F8FAFD" />
+          <path d="M100 115 C75 115, 62 135, 62 165 C62 192, 80 198, 100 198 C120 198, 138 192, 138 165 C138 135, 125 115, 100 115 Z" fill="#FFFFFF" />
+
+          <!-- Đầu thỏ -->
+          <circle cx="100" cy="92" r="34" fill="#FFFFFF" stroke="#E2ECF6" stroke-width="1" />
+          <ellipse cx="88" cy="100" rx="6" ry="3.5" fill="#FFCCD5" opacity="0.6" />
+          <ellipse cx="112" cy="100" rx="6" ry="3.5" fill="#FFCCD5" opacity="0.6" />
+
+          <!-- Mắt -->
+          <circle class="eye" cx="87" cy="88" r="3.2" fill="#2D3748" />
+          <circle cx="88" cy="86.8" r="1.1" fill="#FFFFFF" />
+          <circle class="eye" cx="113" cy="88" r="3.2" fill="#2D3748" />
+          <circle cx="114" cy="86.8" r="1.1" fill="#FFFFFF" />
+
+          <!-- Mũi miệng -->
+          <path d="M98 94 Q100 92 102 94 Q100 97 98 94 Z" fill="#F497AA" />
+          <path d="M100 96 L100 99 M97 99 Q100 101 103 99" stroke="#718096" stroke-width="1" stroke-linecap="round" fill="none" />
+
+          <!-- BÓ HOA CẨM TÚ CẦU XANH -->
+          <g class="hydrangea-bouquet">
+            <!-- Cuống hoa -->
+            <path d="M72 145 L62 172 M75 147 L70 174 M78 145 L78 172" stroke="#4A7C59" stroke-width="2" stroke-linecap="round" />
+            <!-- Nơ -->
+            <path d="M64 162 Q72 166 78 162 Q72 158 64 162 Z" fill="#E2E8F0" />
+            <path d="M68 163 L60 174 M74 163 L79 175" stroke="#CBD5E1" stroke-width="1.5" stroke-linecap="round" />
+
+            <!-- Cụm hoa cẩm tú cầu -->
+            <circle cx="60" cy="132" r="9" fill="#70A8D6" />
+            <circle cx="76" cy="126" r="10" fill="#89BDEB" />
+            <circle cx="88" cy="135" r="8.5" fill="#6296C4" />
+            <circle cx="74" cy="142" r="9.5" fill="#A3CDF5" />
+            <circle cx="62" cy="144" r="8" fill="#5284B0" />
+            <circle cx="75" cy="134" r="7.5" fill="#BFE0FA" />
+
+            <!-- Tâm cánh hoa -->
+            <circle cx="60" cy="132" r="1.5" fill="#FFFFFF" />
+            <circle cx="76" cy="126" r="1.5" fill="#FFFFFF" />
+            <circle cx="88" cy="135" r="1.5" fill="#FFFFFF" />
+            <circle cx="74" cy="142" r="1.5" fill="#FFFFFF" />
+            <circle cx="62" cy="144" r="1.5" fill="#FFFFFF" />
+          </g>
+
+          <!-- Tay ôm hoa -->
+          <ellipse cx="60" cy="145" rx="7" ry="11" transform="rotate(25 60 145)" fill="#FFFFFF" stroke="#E2ECF6" stroke-width="1" />
+          <ellipse cx="94" cy="148" rx="7" ry="11" transform="rotate(-35 94 148)" fill="#FFFFFF" stroke="#E2ECF6" stroke-width="1" />
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    function sendLog(type, section = "") {
+      fetch("/api/event", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: type,
+          section: section,
+          path: window.location.pathname
+        })
+      }).catch(() => {});
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      sendLog("page_loaded", "landing");
+
+      const btnStart = document.getElementById("btn-start");
+      const landing = document.getElementById("scene-landing");
+      const story = document.getElementById("scene-story");
+      const character = document.getElementById("character");
+      const textEl = document.getElementById("typewriter-text");
+      const subNarrative = document.getElementById("sub-narrative");
+
+      const fullText = "“Hoa không có tội, người có tội, hoa để nâng niu.”";
+
+      btnStart.addEventListener("click", () => {
+        sendLog("story_opened", "character_scene");
+
+        // 1. Ẩn card mở đầu
+        landing.classList.add("hide");
+
+        setTimeout(() => {
+          landing.style.display = "none";
+          story.classList.add("active");
+
+          // 2. Kích hoạt animation thỏ đi từ bên trái vào giữa
+          character.classList.add("walk-in");
+
+          // 3. Khi thỏ gần tới giữa (sau ~3s), bắt đầu gõ từng chữ
+          setTimeout(() => {
+            let index = 0;
+            const typingInterval = setInterval(() => {
+              if (index < fullText.length) {
+                textEl.textContent += fullText.charAt(index);
+                index++;
+              } else {
+                clearInterval(typingInterval);
+                sendLog("story_text_finished", "full_quote");
+                
+                setTimeout(() => {
+                  subNarrative.classList.add("show");
+                }, 600);
+              }
+            }, 85);
+          }, 2800);
+
+        }, 1000);
+      });
+
+      window.addEventListener("beforeunload", () => {
+        sendLog("page_exit", "session_end");
+      });
+    });
+  </script>
+</body>
+</html>
