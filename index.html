@@ -6,13 +6,13 @@
   <title>Một góc nhỏ • Chưa nói hết</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
   
   <style>
     :root {
-      --bg-sky: #080d14;
-      --card-bg: rgba(15, 23, 42, 0.55);
-      --card-border: rgba(255, 255, 255, 0.08);
+      --bg-sky: #090e15;
+      --card-bg: rgba(15, 23, 42, 0.6);
+      --card-border: rgba(255, 255, 255, 0.09);
       --text-main: #f8fafc;
       --text-sub: #94a3b8;
       --accent: #93c5fd;
@@ -43,9 +43,9 @@
 
     .spotlight {
       position: absolute;
-      width: 600px;
-      height: 600px;
-      background: radial-gradient(circle, rgba(147, 197, 253, 0.15) 0%, rgba(56, 189, 248, 0.04) 40%, transparent 70%);
+      width: 620px;
+      height: 620px;
+      background: radial-gradient(circle, rgba(147, 197, 253, 0.14) 0%, rgba(56, 189, 248, 0.04) 40%, transparent 70%);
       border-radius: 50%;
       top: 50%;
       left: 50%;
@@ -68,7 +68,7 @@
       100% { transform: translateY(-120px) scale(1.2); opacity: 0; }
     }
 
-    /* MÀN 1: CARD LANDING */
+    /* MÀN 1: LANDING */
     #scene-landing {
       position: absolute;
       z-index: 10;
@@ -140,7 +140,7 @@
       box-shadow: 0 10px 25px rgba(147, 197, 253, 0.2);
     }
 
-    /* MÀN 2: THỎ VÀ CÂU CHUYỆN */
+    /* MÀN 2: DIỄN HOẠT THỎ */
     #scene-story {
       position: absolute;
       inset: 0;
@@ -195,7 +195,7 @@
       transform: translateY(0);
     }
 
-    /* DIỄN HOẠT THỎ BƯỚC VÀO */
+    /* KHUNG THỎ DI CHUYỂN VÀO */
     .stage-character {
       position: relative;
       width: 240px;
@@ -208,21 +208,11 @@
     }
 
     @keyframes walkIntoCenter {
-      0% {
-        transform: translateX(-120vw);
-      }
-      35% {
-        transform: translateX(-35vw) translateY(-8px);
-      }
-      60% {
-        transform: translateX(-10vw) translateY(0px);
-      }
-      80% {
-        transform: translateX(3vw) translateY(-4px);
-      }
-      100% {
-        transform: translateX(0) translateY(0);
-      }
+      0% { transform: translateX(-120vw); }
+      35% { transform: translateX(-35vw) translateY(-8px); }
+      60% { transform: translateX(-10vw) translateY(0px); }
+      80% { transform: translateX(3vw) translateY(-4px); }
+      100% { transform: translateX(0) translateY(0); }
     }
 
     .bunny-wrapper {
@@ -375,9 +365,7 @@
   </section>
 
   <script>
-    // ==========================================
-    // BẢO MẬT & CHỐNG F12 / MOI CODE
-    // ==========================================
+    // Chặn F12 và phím tắt mở DevTools
     document.addEventListener('keydown', function(e) {
       if (
         e.key === 'F12' ||
@@ -390,23 +378,21 @@
       }
     });
 
-    // MÃ HÓA NỘI DUNG (Tránh view-source soi nội dung)
-    const _0xPayload = {
-      e: "bSnhuZyBnw7NjIG5o4buPIC投标SBjaMawYSBuw7NpIGjhur90",
+    // Giải mã Base64 Unicode
+    function _d(b64) {
+      const bin = atob(b64);
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+
+    const _c = {
+      e: "beG7mXQgZ8OzYyBuZ+G7j2Mg4oCiIGNoxrBhIG7Ds2kgaOG6v3Q=",
       t: "Q8OzIG3hu5l0IGLDsyBob2EgxJFhbmcgY2jhu50gZW0u",
       d: "S2jDtG5nIHBo4bqjaSBt4buZdCBs4budaSBiw6BvIGNo4buvYS4gQ2jhu4kgbMOgIG3hu5l0IGPDuXUgY2h1eeG7h24gbmjhu4EsIMSRxrDhu6NjIGvhu4MgY2jhuq1tIHRow7RpLg==",
       b: "TeG7nyBjw6J1IGNodXnhu4du",
       q: "4oCcSG9hIGtow7RuZyBjw7MgdOG7mWksIG5nxrDhu51pIGPDsyB04buZaSwgaG9hIMSR4buDIG7Dom5nIG5pdS7igJ0=",
       s: "4oCUIGNow7ogdGjhu48gxJHhurd0IGLDsyBob2EgeHXhu5FuZywgcuG7k2kgbmfGsOG7m2MgbMOqbiBuaMOsbiBlbSDigJQ="
     };
-
-    function _d(str) {
-      try {
-        return decodeURIComponent(escape(window.atob(str.replace(/投标/g, "K"))));
-      } catch(e) {
-        return atob(str);
-      }
-    }
 
     const urlParams = new URLSearchParams(window.location.search);
     const targetUser = urlParams.get("to") || urlParams.get("u") || urlParams.get("user") || "Người ấy";
@@ -425,11 +411,10 @@
     document.addEventListener("DOMContentLoaded", () => {
       sendTracking("page_loaded");
 
-      // Render nội dung từ giải mã Base64
-      document.getElementById("lbl-eyebrow").textContent = _d(_0xPayload.e);
-      document.getElementById("lbl-title").textContent = _d(_0xPayload.t);
-      document.getElementById("lbl-desc").textContent = _d(_0xPayload.d);
-      document.getElementById("lbl-btn").textContent = _d(_0xPayload.b);
+      document.getElementById("lbl-eyebrow").textContent = _d(_c.e);
+      document.getElementById("lbl-title").textContent = _d(_c.t);
+      document.getElementById("lbl-desc").textContent = _d(_c.d);
+      document.getElementById("lbl-btn").textContent = _d(_c.b);
 
       const starsContainer = document.getElementById("stars-container");
       for (let i = 0; i < 18; i++) {
@@ -450,8 +435,8 @@
       const character = document.getElementById("character");
       const textEl = document.getElementById("typewriter-text");
       const subNarrative = document.getElementById("sub-narrative");
-      const fullText = _d(_0xPayload.q);
-      subNarrative.textContent = _d(_0xPayload.s);
+      const fullText = _d(_c.q);
+      subNarrative.textContent = _d(_c.s);
 
       btnStart.addEventListener("click", () => {
         sendTracking("story_opened");
