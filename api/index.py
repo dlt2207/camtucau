@@ -95,7 +95,7 @@ HTML_CONTENT = """<!DOCTYPE html>
       z-index: 1;
     }
 
-    /* MÀN 1: LANDING */
+    /* MÀN 1: CARD LANDING */
     #scene-landing {
       position: absolute;
       z-index: 20;
@@ -170,7 +170,7 @@ HTML_CONTENT = """<!DOCTYPE html>
       box-shadow: 0 10px 25px rgba(251, 207, 232, 0.25);
     }
 
-    /* VÙNG DIALOGUE */
+    /* DIALOGUE */
     .dialogue-box {
       position: absolute;
       top: 14%;
@@ -281,9 +281,6 @@ HTML_CONTENT = """<!DOCTYPE html>
       }).catch(() => {});
     }
 
-    // ==========================================================
-    // PROCEDURAL ACTING ENGINE (LÓ ĐẦU -> BƯỚC NGHIÊNG -> CÚI ĐẦU -> NÂNG HOA)
-    // ==========================================================
     const canvas = document.getElementById("unity-canvas");
     const ctx = canvas.getContext("2d");
 
@@ -312,21 +309,18 @@ HTML_CONTENT = """<!DOCTYPE html>
     let animTime = 0;
 
     let rabbit = {
-      x: -60,
+      x: -120,          // Vị trí gốc của toàn thân (nấp ngoài màn hình)
       bodyY: 0,
-      viewAngle: 0, // 0: nhìn nghiêng theo chiều đi, 1: nhìn thẳng người xem
-      bodyScaleX: 0.65, // góc nhìn nghiêng ban đầu
-      headTilt: 0, // nghiêng đầu tò mò / e sợ
-      spinePitch: 0, // gập người cúi đầu
-      headPitch: 0,
-      ear1Angle: 0,
-      ear2Angle: 0,
-      foot1: 0,
-      foot2: 0,
-      handsForward: 0, // dâng hoa ra phía trước
-      handsY: 0,
+      turnAmount: 0,    // 0: Nghiêng 100% sang phải, 1: Quay thẳng mặt người xem
+      headPeekX: 0,     // Độ vươn dài của đầu khi thò đầu dòm
+      headTiltZ: 0,     // Nghiêng đầu dòm
+      headBowX: 0,      // Cúi gập đầu nhìn xuống đất
+      footL: 0,
+      footR: 0,
+      handsExtend: 0,   // Dâng hoa ra phía trước
+      handsDropY: 0,
       eyeBlink: 1,
-      breath: 0
+      earSwing: 0
     };
 
     function lerp(a, b, t) { return a + (b - a) * t; }
@@ -334,7 +328,7 @@ HTML_CONTENT = """<!DOCTYPE html>
     function render() {
       ctx.clearRect(0, 0, width, height);
 
-      // Bầu trời & Trăng
+      // Bầu trời
       let skyGrad = ctx.createLinearGradient(0, 0, 0, height);
       skyGrad.addColorStop(0, "#120e24");
       skyGrad.addColorStop(0.45, "#2a1e3b");
@@ -344,6 +338,7 @@ HTML_CONTENT = """<!DOCTYPE html>
       ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, width, height);
 
+      // Trăng khuyết
       ctx.save();
       ctx.fillStyle = "rgba(255, 245, 215, 0.85)";
       ctx.shadowColor = "rgba(255, 245, 215, 0.4)";
@@ -383,259 +378,274 @@ HTML_CONTENT = """<!DOCTYPE html>
       ctx.ellipse(width * 0.65, groundY + 60, width * 0.8, 100, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // ==========================================
-      // KỊCH BẢN DIỄN XUẤT CHI TIẾT (TIMELINE)
-      // ==========================================
+      // ==========================================================
+      // TIMELINE DIỄN XUẤT CHUẨN XÁC
+      // ==========================================================
       if (isStoryStarted) {
         animTime += 0.016;
 
-        // 1. PHA LÓ ĐẦU & NGHIÊNG ĐẦU NGÓ (0s - 3.5s)
+        // 1. PHA 1: NẤP KÍN 100% THÂN & CHỈ THÒ ĐẦU DÒM (0s -> 3.5s)
         if (animTime < 3.5) {
-          if (animTime < 1.5) {
-            // Ló nhẹ nửa đầu ra rìa
-            rabbit.x = lerp(-60, 45, (animTime / 1.5));
-            rabbit.headTilt = 0.05;
-            rabbit.viewAngle = 1; // ngó xem
-          } else if (animTime < 2.5) {
-            // Nghiêng hẳn đầu sang một bên tò mò/e sợ
-            rabbit.x = 45;
-            rabbit.headTilt = lerp(rabbit.headTilt, 0.35, 0.08);
-            rabbit.ear1Angle = 0.2;
-            rabbit.ear2Angle = 0.4;
+          rabbit.x = -80; // Thân giấu kín bên ngoài màn hình
+          rabbit.turnAmount = 0.15; // Hướng nghiêng
+          
+          if (animTime < 1.4) {
+            // Vươn đầu nhô qua rìa
+            let t = animTime / 1.4;
+            rabbit.headPeekX = lerp(0, 105, t);
+            rabbit.headTiltZ = 0.08;
+          } else if (animTime < 2.6) {
+            // Nghiêng hẳn đầu sang một bên tò mò
+            rabbit.headPeekX = 105;
+            rabbit.headTiltZ = lerp(rabbit.headTiltZ, 0.45, 0.08);
           } else {
-            // Quay đầu thẳng lại chuẩn bị bước
-            rabbit.headTilt = lerp(rabbit.headTilt, 0, 0.1);
-            rabbit.viewAngle = lerp(rabbit.viewAngle, 0, 0.1);
+            // Thu đầu nhẹ lại chuẩn bị bước ra
+            rabbit.headTiltZ = lerp(rabbit.headTiltZ, 0.05, 0.1);
           }
         }
-        // 2. PHA BƯỚC ĐI THẬT CHẬM NHÌN THEO HƯỚNG ĐI (3.5s - 10.0s)
+        // 2. PHA 2: BƯỚC ĐI NGHIÊNG ĐỒNG BỘ TOÀN THÂN (3.5s -> 10.0s)
         else if (animTime < 10.0) {
           let walkT = (animTime - 3.5) / 6.5;
-          rabbit.x = lerp(45, width * 0.5, walkT);
-          rabbit.bodyScaleX = 0.68; // góc nghiêng bước đi
+          rabbit.headPeekX = lerp(rabbit.headPeekX, 0, 0.1); // Đầu gắn liền lại thân
+          rabbit.x = lerp(-80, width * 0.5, walkT);
 
-          let walkCycle = animTime * 4.5;
-          rabbit.bodyY = Math.abs(Math.sin(walkCycle)) * -4;
-          rabbit.foot1 = Math.sin(walkCycle) * 9;
-          rabbit.foot2 = -Math.sin(walkCycle) * 9;
-          rabbit.ear1Angle = -0.15 + Math.sin(walkCycle) * 0.05;
-          rabbit.ear2Angle = -0.05 + Math.sin(walkCycle) * 0.05;
+          // Nhịp bước chân & thân nhấp nhô
+          let cycle = animTime * 4.8;
+          rabbit.bodyY = Math.abs(Math.sin(cycle)) * -4.5;
+          rabbit.footL = Math.sin(cycle) * 11;
+          rabbit.footR = -Math.sin(cycle) * 11;
+          rabbit.earSwing = Math.sin(cycle) * 0.08;
 
-          // NGOẢNH MẶT NHÌN NGƯỜI XEM ĐÚNG 2 LẦN
-          if ((animTime > 5.0 && animTime < 6.2) || (animTime > 7.8 && animTime < 9.0)) {
-            rabbit.viewAngle = lerp(rabbit.viewAngle, 1, 0.1); // ngoảnh sang
-            rabbit.headTilt = -0.12;
+          // NGOẢNH MẶT NHÌN NGƯỜI XEM (mốc ~5.2s-6.3s & ~7.8s-8.9s)
+          if ((animTime > 5.2 && animTime < 6.3) || (animTime > 7.8 && animTime < 8.9)) {
+            rabbit.turnAmount = lerp(rabbit.turnAmount, 0.85, 0.09); // Xoay cả thân & đầu nhìn ra
+            rabbit.headTiltZ = -0.1;
           } else {
-            rabbit.viewAngle = lerp(rabbit.viewAngle, 0, 0.08); // nhìn về phía trước
-            rabbit.headTilt = 0.08;
+            rabbit.turnAmount = lerp(rabbit.turnAmount, 0.0, 0.08); // Nhìn nghiêng theo hướng đi
+            rabbit.headTiltZ = 0.05;
           }
         }
-        // 3. ĐẾN GIỮA & XOAY MẶT ĐỐI DIỆN NGƯỜI XEM (10.0s - 12.0s)
-        else if (animTime < 12.0) {
+        // 3. PHA 3: RA GIỮA & XOAY NGƯỜI RA CHÍNH DIỆN (10.0s -> 11.8s)
+        else if (animTime < 11.8) {
           rabbit.x = lerp(rabbit.x, width * 0.5, 0.1);
-          rabbit.foot1 = lerp(rabbit.foot1, 0, 0.1);
-          rabbit.foot2 = lerp(rabbit.foot2, 0, 0.1);
-          rabbit.bodyScaleX = lerp(rabbit.bodyScaleX, 1.0, 0.08); // Xoay cả người ra chính diện
-          rabbit.viewAngle = lerp(rabbit.viewAngle, 1.0, 0.1);
-          rabbit.headTilt = lerp(rabbit.headTilt, 0, 0.1);
+          rabbit.turnAmount = lerp(rabbit.turnAmount, 1.0, 0.08); // Quay 100% chính diện
+          rabbit.headTiltZ = lerp(rabbit.headTiltZ, 0.0, 0.1);
+          rabbit.footL = lerp(rabbit.footL, 0, 0.1);
+          rabbit.footR = lerp(rabbit.footR, 0, 0.1);
           rabbit.bodyY = lerp(rabbit.bodyY, 0, 0.1);
         }
-        // 4. CÚI ĐẦU THẬT SÂU & TAY ĐƯA HOA VỀ PHÍA TRƯỚC (12.0s - 15.0s)
-        else if (animTime < 15.0) {
-          // Thỏ gập người cúi sâu
-          rabbit.spinePitch = lerp(rabbit.spinePitch, 0.38, 0.05);
-          rabbit.headPitch = lerp(rabbit.headPitch, 0.55, 0.05); // mặt cúi gập hẳn xuống
-          rabbit.ear1Angle = lerp(rabbit.ear1Angle, -0.4, 0.05);
-          rabbit.ear2Angle = lerp(rabbit.ear2Angle, 0.4, 0.05);
-
-          // Hai tay từ từ đưa bó hoa về phía trước, ở vị trí thấp không che mặt
-          rabbit.handsForward = lerp(rabbit.handsForward, 1.0, 0.04);
-          rabbit.handsY = lerp(rabbit.handsY, 14, 0.04); // hạ thấp hoa
+        // 4. PHA 4: CÚI GẬP ĐẦU NHÌN XUỐNG ĐẤT & DÂNG HOA RA PHÍA TRƯỚC (11.8s -> 14.5s)
+        else if (animTime < 14.5) {
+          // Đầu và cột sống gập xuống nhìn thẳng đất
+          rabbit.headBowX = lerp(rabbit.headBowX, 1.0, 0.04);
+          // Hai tay vươn dài dâng hoa ra trước ở tầm thấp
+          rabbit.handsExtend = lerp(rabbit.handsExtend, 1.0, 0.04);
+          rabbit.handsDropY = lerp(rabbit.handsDropY, 16, 0.04);
         }
-        // 5. GIỮ NGUYÊN TƯ THẾ CÚI ĐẦU & THỞ RUN NHẸ (15.0s+)
+        // 5. PHA 5: DUY TRÌ TƯ THẾ CÚI ĐẦU & THỞ NHẸ (14.5s+)
         else {
-          rabbit.breath = Math.sin(animTime * 2.2) * 1.8;
-          rabbit.bodyY = rabbit.breath;
+          rabbit.bodyY = Math.sin(animTime * 2.2) * 1.5;
         }
 
         // Chớp mắt
-        if (Math.sin(animTime * 2) > 0.96) {
+        if (Math.sin(animTime * 2.5) > 0.96) {
           rabbit.eyeBlink = 0.1;
         } else {
           rabbit.eyeBlink = lerp(rabbit.eyeBlink, 1, 0.25);
         }
       }
 
-      // ==========================================
-      // RENDER XƯƠNG THỎ THEO GÓC NHÌN BIẾN THIÊN
-      // ==========================================
-      if (rabbit.x > -80) {
+      // ==========================================================
+      // RENDER NHÂN VẬT THỎ VỚI KHỚP NỐI ĐỒNG BỘ
+      // ==========================================================
+      if (rabbit.x > -160 || rabbit.headPeekX > 0) {
         ctx.save();
         ctx.translate(rabbit.x, groundY + rabbit.bodyY);
 
-        // Bóng đổ
+        let turn = rabbit.turnAmount; // 0 (Nghiêng) -> 1 (Chính diện)
+        let bow = rabbit.headBowX;    // 0 (Thẳng) -> 1 (Cúi gập nhìn đất)
+
+        // 1. Bóng đổ
         ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
         ctx.beginPath();
-        ctx.ellipse(0, 0, 48 * rabbit.bodyScaleX + 8, 9, 0, 0, Math.PI * 2);
+        let shadowW = lerp(32, 48, turn) + bow * 6;
+        ctx.ellipse(0, 0, shadowW, 8.5, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // 2 Bàn Chân
+        // 2. Chân thỏ (Đi nghiêng hoặc Đứng chính diện)
         ctx.fillStyle = "#E4ECF4";
         ctx.beginPath();
-        if (rabbit.viewAngle < 0.5) {
-          // Chân bước nghiêng
-          ctx.ellipse(-14 + rabbit.foot1, -4, 12, 7, -0.1, 0, Math.PI * 2);
-          ctx.ellipse(14 + rabbit.foot2, -4, 12, 7, 0.1, 0, Math.PI * 2);
+        if (turn < 0.5) {
+          // Hai chân bước dọc theo chiều đi
+          ctx.ellipse(-12 + rabbit.footL, -4, 11, 6.5, 0, 0, Math.PI * 2);
+          ctx.ellipse(12 + rabbit.footR, -4, 11, 6.5, 0, 0, Math.PI * 2);
         } else {
-          // Chân chính diện
-          ctx.ellipse(-24 * rabbit.bodyScaleX, -4, 13, 8, -0.1, 0, Math.PI * 2);
-          ctx.ellipse(24 * rabbit.bodyScaleX, -4, 13, 8, 0.1, 0, Math.PI * 2);
+          // Hai chân đứng song song chính diện
+          ctx.ellipse(-20 * turn, -4, 12, 7.5, -0.1, 0, Math.PI * 2);
+          ctx.ellipse(20 * turn, -4, 12, 7.5, 0.1, 0, Math.PI * 2);
         }
         ctx.fill();
 
-        // THÂN & CỘT SỐNG
+        // 3. Thân người (Đồng bộ góc xoay)
         ctx.save();
-        ctx.rotate(rabbit.spinePitch);
-
+        let bodyW = lerp(26, 36, turn);
+        let bodyH = lerp(40, 34, bow); // ép người khi cúi
         ctx.fillStyle = "#F8FAFD";
         ctx.beginPath();
-        ctx.ellipse(0, -42, 36 * rabbit.bodyScaleX, 42, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, -36 + bow * 6, bodyW, bodyH, 0, 0, Math.PI * 2);
         ctx.fill();
 
         // Bụng
         ctx.fillStyle = "#FFFFFF";
         ctx.beginPath();
-        let bellyOffX = (1 - rabbit.viewAngle) * 12; // dời bụng khi nhìn nghiêng
-        ctx.ellipse(bellyOffX, -38, 28 * rabbit.bodyScaleX, 34, 0, 0, Math.PI * 2);
+        let bellyX = lerp(10, 0, turn);
+        ctx.ellipse(bellyX, -34 + bow * 6, bodyW * 0.75, bodyH * 0.75, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // ĐẦU & TAI
+        // 4. ĐẦU THỎ (Có cơ chế vươn dòm & cúi nhìn đất)
         ctx.save();
-        ctx.translate(0, -78);
-        ctx.rotate(rabbit.headTilt + rabbit.headPitch);
+        let headBaseX = rabbit.headPeekX; // Khi thò đầu từ rìa
+        let headBaseY = lerp(-72, -56, bow); // Hạ thấp đầu khi cúi nhìn đất
+        ctx.translate(headBaseX, headBaseY);
+        ctx.rotate(rabbit.headTiltZ);
 
-        // Tai Trái
+        // Hai tai (Cụp rủ theo góc cúi)
+        let earSpread = lerp(12, 18, turn);
+        let earDroop = lerp(0.1, 0.45, bow) + rabbit.earSwing;
+
+        // Tai trái
         ctx.save();
-        ctx.translate(-14 * rabbit.bodyScaleX, -16);
-        ctx.rotate(rabbit.ear1Angle);
+        ctx.translate(-earSpread * (1 - bow * 0.3), -16);
+        ctx.rotate(-earDroop);
         ctx.fillStyle = "#F2F6FA";
         ctx.strokeStyle = "#D1DEEB";
         ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.ellipse(0, -32, 10, 36, -0.06, 0, Math.PI * 2);
+        ctx.ellipse(0, -30, 9.5, 34, -0.05, 0, Math.PI * 2);
         ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#FBCFE8";
         ctx.beginPath();
-        ctx.ellipse(0, -30, 5.5, 24, -0.06, 0, Math.PI * 2);
+        ctx.ellipse(0, -28, 5, 22, -0.05, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
-        // Tai Phải
+        // Tai phải
         ctx.save();
-        ctx.translate(14 * rabbit.bodyScaleX, -16);
-        ctx.rotate(rabbit.ear2Angle);
+        ctx.translate(earSpread * (1 - bow * 0.3), -16);
+        ctx.rotate(earDroop);
         ctx.fillStyle = "#F2F6FA";
         ctx.strokeStyle = "#D1DEEB";
         ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.ellipse(0, -32, 10, 36, 0.06, 0, Math.PI * 2);
+        ctx.ellipse(0, -30, 9.5, 34, 0.05, 0, Math.PI * 2);
         ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#FBCFE8";
         ctx.beginPath();
-        ctx.ellipse(0, -30, 5.5, 24, 0.06, 0, Math.PI * 2);
+        ctx.ellipse(0, -28, 5, 22, 0.05, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
-        // Mặt thỏ
+        // Khối đầu tròn
         ctx.fillStyle = "#FFFFFF";
         ctx.strokeStyle = "#E2ECF6";
         ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.ellipse(0, 0, 30 * rabbit.bodyScaleX + 4, 30, 0, 0, Math.PI * 2);
+        let headRadiusW = lerp(26, 30, turn);
+        ctx.ellipse(0, 0, headRadiusW, 28, 0, 0, Math.PI * 2);
         ctx.fill(); ctx.stroke();
 
-        // MẮT & MẶT THEO GÓC NHÌN
-        ctx.save();
-        ctx.scale(1, rabbit.eyeBlink);
-
-        if (rabbit.viewAngle < 0.5) {
-          // Nhìn nghiêng theo hướng đi
-          ctx.fillStyle = "#1E293B";
+        // GƯƠNG MẶT (CHUYỂN ĐỔI THEO GÓC NHÌN & KHI CÚI ĐẦU NHÌN XUỐNG ĐẤT)
+        if (bow > 0.85) {
+          // KHI CÚI GẬP ĐẦU NHÌN XUỐNG ĐẤT: Mặt giấu xuống dưới, chỉ thấy đỉnh đầu & chỏm lông
+          ctx.fillStyle = "#E8EEF5";
           ctx.beginPath();
-          ctx.ellipse(14, -2, 3.5, 4.2, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "#FFFFFF";
-          ctx.beginPath();
-          ctx.arc(15.2, -3.8, 1.3, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Mũi nghiêng
-          ctx.fillStyle = "#F472B6";
-          ctx.beginPath();
-          ctx.arc(26 * rabbit.bodyScaleX, 2, 2.5, 0, Math.PI * 2);
+          ctx.ellipse(0, -6, 12, 6, 0, 0, Math.PI * 2);
           ctx.fill();
         } else {
-          // Nhìn chính diện (hoặc khi cúi đầu nhìn xuống)
-          let eyeOffY = rabbit.headPitch * 8; // mắt cụp theo hướng cúi
-          ctx.fillStyle = "#1E293B";
-          ctx.beginPath();
-          ctx.ellipse(-11 * rabbit.bodyScaleX, -2 + eyeOffY, 3.5, 4.5, 0, 0, Math.PI * 2);
-          ctx.ellipse(11 * rabbit.bodyScaleX, -2 + eyeOffY, 3.5, 4.5, 0, 0, Math.PI * 2);
-          ctx.fill();
+          // KHI NGÓ HOẶC BƯỚC ĐI
+          ctx.save();
+          ctx.scale(1, rabbit.eyeBlink);
 
-          ctx.fillStyle = "#FFFFFF";
-          ctx.beginPath();
-          ctx.arc(-9.5 * rabbit.bodyScaleX, -4 + eyeOffY, 1.4, 0, Math.PI * 2);
-          ctx.arc(12.5 * rabbit.bodyScaleX, -4 + eyeOffY, 1.4, 0, Math.PI * 2);
-          ctx.fill();
+          if (turn < 0.4) {
+            // Mắt & mũi theo góc nghiêng
+            ctx.fillStyle = "#1E293B";
+            ctx.beginPath();
+            ctx.ellipse(12, -2, 3.4, 4.2, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#FFFFFF";
+            ctx.beginPath();
+            ctx.arc(13.2, -3.6, 1.2, 0, Math.PI * 2);
+            ctx.fill();
 
-          // Má hồng
-          ctx.fillStyle = "rgba(253, 164, 175, 0.55)";
-          ctx.beginPath();
-          ctx.ellipse(-14 * rabbit.bodyScaleX, 8, 5.5, 3, 0, 0, Math.PI * 2);
-          ctx.ellipse(14 * rabbit.bodyScaleX, 8, 5.5, 3, 0, 0, Math.PI * 2);
-          ctx.fill();
+            // Mũi nghiêng
+            ctx.fillStyle = "#F472B6";
+            ctx.beginPath();
+            ctx.arc(24, 2, 2.4, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // Mắt & mũi chính diện
+            let eyeX = lerp(8, 11, turn);
+            ctx.fillStyle = "#1E293B";
+            ctx.beginPath();
+            ctx.ellipse(-eyeX, -2, 3.4, 4.3, 0, 0, Math.PI * 2);
+            ctx.ellipse(eyeX, -2, 3.4, 4.3, 0, 0, Math.PI * 2);
+            ctx.fill();
 
-          // Mũi & Miệng
-          ctx.fillStyle = "#F472B6";
-          ctx.beginPath();
-          ctx.ellipse(0, 3 + eyeOffY, 2.4, 1.6, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = "#64748B";
-          ctx.lineWidth = 1.1;
-          ctx.beginPath();
-          ctx.moveTo(-2.5, 7 + eyeOffY);
-          ctx.quadraticCurveTo(0, 5 + eyeOffY, 2.5, 7 + eyeOffY);
-          ctx.stroke();
+            ctx.fillStyle = "#FFFFFF";
+            ctx.beginPath();
+            ctx.arc(-eyeX + 1.2, -3.6, 1.3, 0, Math.PI * 2);
+            ctx.arc(eyeX + 1.2, -3.6, 1.3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Má hồng
+            ctx.fillStyle = "rgba(253, 164, 175, 0.55)";
+            ctx.beginPath();
+            ctx.ellipse(-eyeX - 3, 7, 5, 3, 0, 0, Math.PI * 2);
+            ctx.ellipse(eyeX + 3, 7, 5, 3, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Mũi & miệng
+            ctx.fillStyle = "#F472B6";
+            ctx.beginPath();
+            ctx.ellipse(0, 3, 2.3, 1.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#64748B";
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(-2.5, 7);
+            ctx.quadraticCurveTo(0, 5, 2.5, 7);
+            ctx.stroke();
+          }
+          ctx.restore();
         }
-        ctx.restore();
 
         ctx.restore(); // Hết Đầu
 
-        // TAY VÀ BÓ HOA (DÂNG RA PHÍA TRƯỚC THẤP HƠN ĐẦU, KHÔNG CHE MẶT)
+        // 5. HAI CÁNH TAY VÀ BÓ HOA CẨM TÚ CẦU (ĐỒNG BỘ GÓC BƯỚC & DÂNG HOA RA TRƯỚC)
         ctx.save();
-        let handExtendX = rabbit.handsForward * 32; // vươn dài ra phía trước
-        ctx.translate(handExtendX, -28 + rabbit.handsY);
+        let armBaseX = lerp(16, 0, turn) + rabbit.handsExtend * 26; // Dâng dài ra phía trước
+        let armBaseY = -28 + rabbit.handsDropY; // Hạ thấp ngang bụng/ngực khi cúi đầu
+        ctx.translate(armBaseX, armBaseY);
 
         // Bó hoa cẩm tú cầu
         ctx.save();
         ctx.translate(0, -6);
 
-        // Cuống hoa chĩa về phía trước
+        // Cuống & nơ
         ctx.strokeStyle = "#4B7A5D";
         ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.moveTo(0, 6); ctx.lineTo(-12, 28);
-        ctx.moveTo(3, 8); ctx.lineTo(-4, 30);
-        ctx.moveTo(6, 6); ctx.lineTo(4, 28);
+        ctx.moveTo(0, 6); ctx.lineTo(-10, 26);
+        ctx.moveTo(3, 8); ctx.lineTo(-2, 28);
+        ctx.moveTo(6, 6); ctx.lineTo(6, 26);
         ctx.stroke();
 
         ctx.fillStyle = "#F1F5F9";
         ctx.beginPath();
-        ctx.ellipse(-4, 20, 7, 3.5, -0.2, 0, Math.PI * 2);
+        ctx.ellipse(-2, 18, 6.5, 3.5, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Cụm hoa tú cầu
+        // Cụm hoa tú cầu xanh
         const blooms = [
           {x: -12, y: -6, r: 9.5, c: "#6BA3D6"},
           {x: 4, y: -14, r: 11, c: "#88BCED"},
@@ -656,13 +666,20 @@ HTML_CONTENT = """<!DOCTYPE html>
         });
         ctx.restore();
 
-        // 2 Cánh tay vươn ra nâng hoa
+        // Cánh tay ôm nâng hoa
         ctx.fillStyle = "#FFFFFF";
         ctx.strokeStyle = "#DCE8F3";
         ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.ellipse(-16, 2, 6.5, 12, 0.4 + rabbit.handsForward * 0.3, 0, Math.PI * 2);
-        ctx.ellipse(12, 2, 6.5, 12, -0.4 - rabbit.handsForward * 0.3, 0, Math.PI * 2);
+        if (turn < 0.4) {
+          // Tay ôm hoa nhìn nghiêng
+          ctx.ellipse(-6, 2, 6, 11, 0.35, 0, Math.PI * 2);
+          ctx.ellipse(8, 2, 6, 11, -0.35, 0, Math.PI * 2);
+        } else {
+          // Hai tay dâng hoa chính diện
+          ctx.ellipse(-15, 2, 6, 11, 0.4 + rabbit.handsExtend * 0.25, 0, Math.PI * 2);
+          ctx.ellipse(15, 2, 6, 11, -0.4 - rabbit.handsExtend * 0.25, 0, Math.PI * 2);
+        }
         ctx.fill(); ctx.stroke();
 
         ctx.restore(); // Hết Tay & Hoa
@@ -675,9 +692,7 @@ HTML_CONTENT = """<!DOCTYPE html>
     }
     requestAnimationFrame(render);
 
-    // ==========================================
     // KHỞI ĐỘNG CÂU CHUYỆN
-    // ==========================================
     document.addEventListener("DOMContentLoaded", () => {
       sendTracking("page_loaded");
 
@@ -701,7 +716,7 @@ HTML_CONTENT = """<!DOCTYPE html>
           landing.style.display = "none";
           isStoryStarted = true;
 
-          // Đúng mốc thỏ đã cúi đầu sâu và đưa hoa ra trước (~14s), bắt đầu gõ lời thoại
+          // Đúng mốc thỏ đã cúi đầu nhìn đất & đưa hoa ra phía trước (~14s)
           setTimeout(() => {
             let index = 0;
             const typingInterval = setInterval(() => {
@@ -716,7 +731,7 @@ HTML_CONTENT = """<!DOCTYPE html>
                 }, 800);
               }
             }, 85);
-          }, 13800);
+          }, 14000);
 
         }, 1000);
       });
